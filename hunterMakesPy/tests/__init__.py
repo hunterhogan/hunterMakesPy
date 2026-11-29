@@ -12,12 +12,14 @@ Test package organization (in hunterMakesPy/tests/):
 - conftestAnnex.py: Assertion helpers, re-exported here; assertion rewriting is registered before the import, so their plain
   `assert` statements report their operands
 - dataSamples/: Samples whose meaning does not depend on a test, named by content
-- test_conftestAnnex.py: The assertion helpers' messages and strict array comparisons
-- test_coping.py: Package identity and location, and `raiseIfNone`
+- test__theSSOT.py: The settings of this package
+- test_conftestAnnex.py: The assertion helpers' comparisons, messages, and strict array comparisons
+- test_coping.py: Package identity, location, and default file extension, and `raiseIfNone`
 - test_dataStructures.py: Run-length encoding, whitespace removal, string extraction, and merging mappings of lists
 - test_kitFilesystem.py: Writing and appending text, writing Python source, creating directories, and importing identifiers
 - test_parseParameters.py: Worker counts, integer validation, and interpreting strings as `True`, `False`, or `None`
-- test_theTypes.py: Runtime behavior of `CallableFunction`
+- test_semiotics.py: Semantic constants and ANSI color sequences
+- test_theTypes.py: Runtime behavior of `CallableFunction`, the type aliases, and the bounds of the type variables
 """
 from __future__ import annotations
 

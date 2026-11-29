@@ -9,5 +9,6 @@
 - packages.py: Package identifiers named by whether the test environment has the package installed
 - pyprojects.py: The text of `pyproject.toml` files
 - pythonSource.py: Python source modules named by the state of their imports
+- terminal.py: ANSI escape sequences that set terminal colors
 - text.py: Text named by script and content
 """
