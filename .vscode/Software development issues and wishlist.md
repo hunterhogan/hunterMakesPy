@@ -1,9 +1,5 @@
 # Software development issues and wishlist
 
-## Syncronizing config files
-
-ruff.toml
-
 ## Default files for repos
 
 <https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file>

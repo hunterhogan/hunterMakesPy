@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from importlib.metadata import metadata, PackageNotFoundError
 from importlib.util import find_spec
+from operator import truth
 from pathlib import Path
 from typing import TYPE_CHECKING
 import contextlib
@@ -44,7 +45,7 @@ def _getPathPackage(identifierPackage: str) -> Path:
 	pathPackage: Path = Path.cwd()
 	with contextlib.suppress(ModuleNotFoundError):
 		moduleSpecification: ModuleSpec | None = find_spec(identifierPackage)
-		if moduleSpecification and moduleSpecification.origin:
+		if moduleSpecification and truth(moduleSpecification.origin):
 			pathFilename: Path = Path(moduleSpecification.origin)
 			if pathFilename.is_file():
 				pathPackage = pathFilename.parent
