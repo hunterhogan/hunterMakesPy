@@ -6,22 +6,25 @@ from hunterMakesPy.coping import _getIdentifierPackagePACKAGING, _getPathPackage
 from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.arrays import arrayRange
 from hunterMakesPy.tests.dataSamples.messages import messageHostMissing
-from hunterMakesPy.tests.dataSamples.packages import boxOfIdentifiersPackageAbsent, lookupIdentifiersPackageInstalled
+from hunterMakesPy.tests.dataSamples.packages import (
+	boxOfIdentifiersDistributionInstalled, boxOfIdentifiersPackageAbsent, lookupIdentifiersPackageInstalled)
 from hunterMakesPy.tests.dataSamples.pyprojects import tomlProjectMalformed, tomlProjectNamed, tomlProjectNameEmpty, tomlProjectNameless
+from itertools import repeat
 from pathlib import Path
 import importlib.resources
 import pytest
 import re as regex
 
-@pytest.mark.parametrize('identifierPackageFALLBACK', boxOfIdentifiersPackageAbsent)
-@pytest.mark.parametrize('pathWorkingDirectory, expected', (
-	pytest.param(tomlProjectNamed, 'cobraPy', id='tomlProjectNamed'),
-), indirect=['pathWorkingDirectory'])
+@pytest.mark.parametrize('identifierPackageFALLBACK, expected', (
+	*zip(boxOfIdentifiersPackageAbsent, repeat('cobraPy')),
+	*zip(boxOfIdentifiersDistributionInstalled, boxOfIdentifiersDistributionInstalled, strict=True),
+))
+@pytest.mark.parametrize('pathWorkingDirectory', [tomlProjectNamed], indirect=True, ids=['tomlProjectNamed'])
 def test_getIdentifierPackagePACKAGING(pathWorkingDirectory: Path, identifierPackageFALLBACK: str, expected: str) -> None:
-	"""Reference: the `project.name` that `tomlProjectNamed` states."""
+	"""Reference: the `project.name` that `tomlProjectNamed` states, or, for `boxOfIdentifiersDistributionInstalled`, the metadata `Name` that its docstring states."""
 	assertEqualTo(_getIdentifierPackagePACKAGING(identifierPackageFALLBACK), expected, _getIdentifierPackagePACKAGING.__name__, identifierPackageFALLBACK, pathWorkingDirectory=pathWorkingDirectory)
 
-@pytest.mark.parametrize('identifierPackageFALLBACK', boxOfIdentifiersPackageAbsent)
+@pytest.mark.parametrize('identifierPackageFALLBACK', (*boxOfIdentifiersPackageAbsent, *boxOfIdentifiersDistributionInstalled))
 @pytest.mark.parametrize('pathWorkingDirectory', (
 	pytest.param(None, id='pyprojectAbsent'),
 	pytest.param(tomlProjectMalformed, id='tomlProjectMalformed'),
