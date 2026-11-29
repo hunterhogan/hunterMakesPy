@@ -18,6 +18,18 @@ def _getIdentifierPackagePACKAGING(identifierPackageFALLBACK: str) -> str:
 		identifierPackage = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['name'] or identifierPackageFALLBACK
 	return identifierPackage
 
+def _getPackageInstalled(identifierPackageFALLBACK: str) -> str:
+	"""Return `identifierPackageFALLBACK` if it names an installed package that has a location, or else return ''.
+
+	(AI generated docstring)
+	"""
+	identifierPackage: str = ''
+	with contextlib.suppress(ModuleNotFoundError, ValueError):
+		moduleSpecification: ModuleSpec | None = find_spec(identifierPackageFALLBACK)
+		if moduleSpecification and moduleSpecification.origin:
+			identifierPackage = identifierPackageFALLBACK
+	return identifierPackage
+
 def _getPathPackageINSTALLING(identifierPackage: str) -> Path:
 	"""Return the root directory of the installed package."""
 	pathPackage: Path = Path.cwd()
@@ -42,10 +54,12 @@ class PackageSettings:
 	Attributes
 	----------
 	identifierPackageFALLBACK : str = ''
-		Fallback package identifier used only during initialization when automatic discovery fails.
+		Package identifier used only during initialization: first if it names an installed package, and
+		otherwise when discovery from `pyproject.toml` fails.
 	identifierPackage : str = ''
-		Canonical name of the package. An explicit value takes precedence over `pyproject.toml`, then
-		`identifierPackageFALLBACK`.
+		Canonical name of the package. An explicit value takes precedence over `identifierPackageFALLBACK`
+		if it names an installed package, then `project.name` in `pyproject.toml` in the current working
+		directory, then `identifierPackageFALLBACK`.
 	pathPackage : Path = _getPathPackageINSTALLING(identifierPackage)
 		Absolute path to the installed package directory. Automatically resolved from
 		`identifierPackage` if not provided.
@@ -82,7 +96,11 @@ class PackageSettings:
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Initialize computed fields after dataclass initialization."""
-		self.identifierPackage = self.identifierPackage or _getIdentifierPackagePACKAGING(identifierPackageFALLBACK)
+		self.identifierPackage = (
+			self.identifierPackage
+			or _getPackageInstalled(identifierPackageFALLBACK)
+			or _getIdentifierPackagePACKAGING(identifierPackageFALLBACK)
+		)
 		if self.pathPackage == Path() and self.identifierPackage:
 			self.pathPackage = _getPathPackageINSTALLING(self.identifierPackage)
 

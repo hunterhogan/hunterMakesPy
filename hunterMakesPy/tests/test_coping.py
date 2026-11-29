@@ -64,7 +64,10 @@ def test_PackageSettings(pathWorkingDirectory: Path, identifierPackageFALLBACK: 
 	assertEqualTo((packageSettings.identifierPackage, packageSettings.pathPackage), (identifierPackage, pathPackage), PackageSettings.__name__, identifierPackageFALLBACK, pathPackage=pathPackage, identifierPackage=identifierPackage)
 
 @pytest.mark.parametrize('identifierPackageFALLBACK', lookupIdentifiersPackageInstalled.values(), ids=lookupIdentifiersPackageInstalled.keys())
-@pytest.mark.parametrize('pathWorkingDirectory', [None], indirect=True, ids=['pyprojectAbsent'])
+@pytest.mark.parametrize('pathWorkingDirectory', (
+	pytest.param(None, id='pyprojectAbsent'),
+	pytest.param(tomlProjectNamed, id='tomlProjectNamed'),
+), indirect=True)
 def test_PackageSettingsDiscovery(pathWorkingDirectory: Path, identifierPackageFALLBACK: str) -> None:
 	packageSettings: PackageSettings = PackageSettings(identifierPackageFALLBACK)
 	assertEqualTo(
