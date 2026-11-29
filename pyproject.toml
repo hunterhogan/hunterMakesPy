@@ -27,7 +27,7 @@ classifiers = [
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
-dependencies = ["Z0Z_tools>=4.1.1", "autoflake", "charset_normalizer", "isort", "more_itertools", "numpy>=2.0", "typing_extensions>=4.10.0"]
+dependencies = ["Z0Z_tools>=4.1.1", "autoflake>=2.3", "charset_normalizer>=3.4.5", "isort>=6.0", "more_itertools>=11.0", "numpy>=2.0"]
 
 [project.urls]
 Documentation = "https://context7.com/hunterhogan/huntermakespy"
