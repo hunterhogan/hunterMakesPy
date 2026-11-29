@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from hunterMakesPy import PackageSettings, raiseIfNone
-from hunterMakesPy.coping import _getIdentifierPackage, _getPathPackage
+from hunterMakesPy.coping import _getFileExtension, _getIdentifierPackage, _getPathPackage
 from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.arrays import arrayRange
 from hunterMakesPy.tests.dataSamples.messages import messageHostMissing
 from hunterMakesPy.tests.dataSamples.packages import (
 	boxOfIdentifiersDistributionInstalled, boxOfIdentifiersPackageAbsent, lookupIdentifiersPackageInstalled)
-from hunterMakesPy.tests.dataSamples.pyprojects import tomlProjectMalformed, tomlProjectNamed, tomlProjectNameEmpty, tomlProjectNameless
+from hunterMakesPy.tests.dataSamples.pyprojects import (
+	tomlProjectMalformed, tomlProjectNamed, tomlProjectNameEmpty, tomlProjectNameless, tomlProjectStubsOnly)
 from itertools import repeat
 from pathlib import Path
 import importlib.resources
@@ -48,6 +49,25 @@ def test_getPathPackageWorkingDirectory(pathWorkingDirectory: Path, identifierPa
 	"""Reference: `importlib.util.find_spec` finds no module, so the location is the working directory."""
 	assertEqualTo(_getPathPackage(identifierPackage), pathWorkingDirectory, _getPathPackage.__name__, identifierPackage)
 
+@pytest.mark.parametrize('identifierPackage', [pytest.param('cobraPy-stubs', id='cobraPyStubs')])
+@pytest.mark.parametrize('pathWorkingDirectory', [tomlProjectStubsOnly], indirect=True, ids=['tomlProjectStubsOnly'])
+def test_getFileExtension(pathWorkingDirectory: Path, identifierPackage: str) -> None:
+	"""Reference: the `project.name` and `project.classifiers` that `tomlProjectStubsOnly` states."""
+	assertEqualTo(_getFileExtension(identifierPackage), '.pyi', _getFileExtension.__name__, identifierPackage, pathWorkingDirectory=pathWorkingDirectory)
+
+@pytest.mark.parametrize('identifierPackage', (*boxOfIdentifiersPackageAbsent, *boxOfIdentifiersDistributionInstalled, 'cobraPy'))
+@pytest.mark.parametrize('pathWorkingDirectory', (
+	pytest.param(None, id='pyprojectAbsent'),
+	pytest.param(tomlProjectMalformed, id='tomlProjectMalformed'),
+	pytest.param(tomlProjectNameEmpty, id='tomlProjectNameEmpty'),
+	pytest.param(tomlProjectNamed, id='tomlProjectNamed'),
+	pytest.param(tomlProjectNameless, id='tomlProjectNameless'),
+	pytest.param(tomlProjectStubsOnly, id='tomlProjectStubsOnly'),
+), indirect=True)
+def test_getFileExtensionDefault(pathWorkingDirectory: Path, identifierPackage: str) -> None:
+	"""`cobraPy` is the `project.name` of `tomlProjectNamed`, which states no classifiers; `tomlProjectStubsOnly` names `cobraPy-stubs`. No distribution in `boxOfIdentifiersDistributionInstalled` is stubs-only."""
+	assertEqualTo(_getFileExtension(identifierPackage), '.py', _getFileExtension.__name__, identifierPackage, pathWorkingDirectory=pathWorkingDirectory)
+
 @pytest.mark.parametrize('fileExtension', (
 	pytest.param('.py', id='py'),
 	pytest.param('.pyi', id='pyi'),
@@ -82,6 +102,17 @@ def test_PackageSettingsDiscovery(pathWorkingDirectory: Path, identifierPackageF
 	assertEqualTo(
 		(packageSettings.identifierPackage, packageSettings.pathPackage, packageSettings.fileExtension)
 		, (identifierPackageFALLBACK, importlib.resources.files(identifierPackageFALLBACK), '.py')
+		, PackageSettings.__name__, identifierPackageFALLBACK, pathWorkingDirectory=pathWorkingDirectory
+	)
+
+@pytest.mark.parametrize('identifierPackageFALLBACK', (pytest.param('', id='stringEmpty'), *boxOfIdentifiersPackageAbsent))
+@pytest.mark.parametrize('pathWorkingDirectory', [tomlProjectStubsOnly], indirect=True, ids=['tomlProjectStubsOnly'])
+def test_PackageSettingsStubsOnly(pathWorkingDirectory: Path, identifierPackageFALLBACK: str) -> None:
+	"""Reference: `tomlProjectStubsOnly` names `cobraPy-stubs`, which Python cannot import, so the location is the working directory."""
+	packageSettings: PackageSettings = PackageSettings(identifierPackageFALLBACK)
+	assertEqualTo(
+		(packageSettings.identifierPackage, packageSettings.pathPackage, packageSettings.fileExtension)
+		, ('cobraPy-stubs', pathWorkingDirectory, '.pyi')
 		, PackageSettings.__name__, identifierPackageFALLBACK, pathWorkingDirectory=pathWorkingDirectory
 	)
 

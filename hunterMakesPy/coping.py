@@ -46,7 +46,7 @@ def _getPathPackage(identifierPackage: str) -> Path:
 	with contextlib.suppress(ModuleNotFoundError):
 		moduleSpecification: ModuleSpec | None = find_spec(identifierPackage)
 		if moduleSpecification and truth(moduleSpecification.origin):
-			pathFilename: Path = Path(moduleSpecification.origin)
+			pathFilename: Path = Path(moduleSpecification.origin)  # pyrefly: ignore[bad-argument-type] https://github.com/pyrefly-org/pyrefly/issues/5820 # ty: ignore[invalid-argument-type] https://github.com/astral-sh/ty/issues/5139
 			if pathFilename.is_file():
 				pathPackage = pathFilename.parent
 			else:

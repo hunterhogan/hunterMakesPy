@@ -22,29 +22,34 @@ class ListGrowsWhenIterated(UserList[int]):
 class StrReturnsNone:
 	"""Return `None` from `__str__`, so `str(instance)` raises `TypeError`."""
 
+	@override
 	def __str__(self) -> str:
 		return None  # ruff: ignore[invalid-str-return-type] # pyrefly: ignore[bad-return] # ty: ignore[invalid-explicit-return]
 
 class StrReturnsNoneText:
 	"""Return the text 'None' from `__str__`, which is text, not the object `None`."""
 
+	@override
 	def __str__(self) -> str:
 		return 'None'
 
 class StrDividesByZero:
 	"""Divide by zero in `__str__`, so `str(instance)` raises `ZeroDivisionError`."""
 
+	@override
 	def __str__(self) -> str:
 		return str(13 // 0)  # pyrefly: ignore[division-by-zero]
 
 class StrFormatsBadSpecification:
 	"""Format the instance with the specification 'NE' in `__str__`, so `str(instance)` raises `TypeError`."""
 
+	@override
 	def __str__(self) -> str:
 		return format(self, 'NE')
 
 class StrReadsAbsentAttribute:
 	"""Read the absent attribute `north` in `__str__`, so `str(instance)` raises `AttributeError`."""
 
+	@override
 	def __str__(self) -> str:
 		return operator.attrgetter('north')(self)
