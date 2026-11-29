@@ -122,9 +122,12 @@ encoded = autoDecodingRLE(arrayTarget)
 
 ## Configure Package Metadata at Runtime
 
-`PackageSettings` reads `pyproject.toml` automatically to resolve the package name and installation path.
-For an installed package, `PackageSettings` reads the name that packaging copied from `pyproject.toml`
-into the package's metadata, so the `pyproject.toml` in the current working directory cannot change it.
+`PackageSettings` resolves the package name, the installation path, and the default file extension
+automatically. Packaging fixes the name: for an installed package, `PackageSettings` reads the name
+that packaging copied from `pyproject.toml` into the package's metadata, so the `pyproject.toml` in
+the current working directory cannot change it. Installation fixes the path. The default file
+extension is `.pyi` for a package classified `Typing :: Stubs Only` and `.py` otherwise; pass
+`fileExtension` to choose another, such as `.pyx`.
 
 ```python
 from hunterMakesPy import PackageSettings

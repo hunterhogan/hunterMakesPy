@@ -11,9 +11,20 @@ import tomllib
 
 if TYPE_CHECKING:
 	from importlib.machinery import ModuleSpec
+	from typing import Any
 
-def _getIdentifierPackagePACKAGING(identifierPackageFALLBACK: str) -> str:
-	"""Get package name from the metadata that packaging wrote, from pyproject.toml, or fallback to provided value."""
+def _getIdentifierPackage(identifierPackageFALLBACK: str) -> str:
+	"""Get the name of the package as packaging fixed it.
+
+	(AI generated docstring)
+
+	Packaging fixes the name of a package: the build copies `project.name` from `pyproject.toml` into the
+	metadata of the distribution, and installation does not change it. If a distribution named
+	`identifierPackageFALLBACK` is installed, the name is its metadata `Name`, so a `pyproject.toml` in the
+	current working directory cannot change it. If not, as in a source checkout that is not installed, the
+	name is `project.name` from the `pyproject.toml` in the current working directory, or else
+	`identifierPackageFALLBACK`.
+	"""
 	identifierPackage: str = identifierPackageFALLBACK
 	with contextlib.suppress(OSError, tomllib.TOMLDecodeError, KeyError):
 		identifierPackage = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['name'] or identifierPackageFALLBACK
@@ -21,8 +32,15 @@ def _getIdentifierPackagePACKAGING(identifierPackageFALLBACK: str) -> str:
 		identifierPackage = metadata(identifierPackageFALLBACK)['Name']
 	return identifierPackage
 
-def _getPathPackageINSTALLING(identifierPackage: str) -> Path:
-	"""Return the root directory of the installed package."""
+def _getPathPackage(identifierPackage: str) -> Path:
+	"""Return the root directory of the installed package.
+
+	(AI generated docstring)
+
+	Installation fixes where Python imports a package from, and `importlib.util.find_spec` reports that
+	location. If Python cannot find a package named `identifierPackage`, return the current working
+	directory.
+	"""
 	pathPackage: Path = Path.cwd()
 	with contextlib.suppress(ModuleNotFoundError):
 		moduleSpecification: ModuleSpec | None = find_spec(identifierPackage)
@@ -34,28 +52,52 @@ def _getPathPackageINSTALLING(identifierPackage: str) -> Path:
 				pathPackage = pathFilename
 	return pathPackage
 
+def _getFileExtension(identifierPackage: str) -> str:
+	"""Get the default file extension that fits the package: '.pyi' for a stubs-only package, or else '.py'.
+
+	(AI generated docstring)
+
+	A package is stubs-only if its classifiers include 'Typing :: Stubs Only'. The classifiers come from the
+	metadata that packaging wrote for the installed distribution named `identifierPackage`. If no such
+	distribution is installed, the classifiers come from the `pyproject.toml` in the current working
+	directory, but only if its `project.name` is `identifierPackage`.
+	"""
+	boxOfClassifiers: list[str] = []
+	with contextlib.suppress(OSError, tomllib.TOMLDecodeError, KeyError):
+		project: dict[str, Any] = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+		if project['name'] == identifierPackage:
+			boxOfClassifiers = project['classifiers']
+	with contextlib.suppress(PackageNotFoundError, ValueError):
+		boxOfClassifiers = metadata(identifierPackage).get_all('Classifier', [])
+	fileExtension: str = '.py'
+	if 'Typing :: Stubs Only' in boxOfClassifiers:
+		fileExtension = '.pyi'
+	return fileExtension
+
 @dataclasses.dataclass
 class PackageSettings:
 	"""Configuration container for Python package metadata and runtime settings.
 
 	This `class` provides a simple way to store and access basic information about a Python package,
-	It will automatically resolve package identifiers and installation paths if they are not passed to
-	the `class` constructor. Python `dataclasses` are easy to subtype and extend.
+	It will automatically resolve the package identifier, the installation path, and the default file
+	extension if they are not passed to the `class` constructor. Python `dataclasses` are easy to subtype
+	and extend.
 
 	Attributes
 	----------
 	identifierPackageFALLBACK : str = ''
 		Fallback package identifier used only during initialization when automatic discovery fails.
-	identifierPackage : str = ''
-		Canonical name of the package. An explicit value takes precedence over `pyproject.toml`, then
-		`identifierPackageFALLBACK`. For `pyproject.toml`, the `Name` that packaging wrote to the metadata of
-		the installed distribution named `identifierPackageFALLBACK` takes precedence over `project.name` in
-		the `pyproject.toml` of the current working directory.
-	pathPackage : Path = _getPathPackageINSTALLING(identifierPackage)
-		Absolute path to the installed package directory. Automatically resolved from
-		`identifierPackage` if not provided.
-	fileExtension : str = '.py'
-		Default file extension.
+	identifierPackage : str = _getIdentifierPackage(identifierPackageFALLBACK)
+		Canonical name of the package, which packaging fixes. An explicit value takes precedence over the
+		metadata `Name` of the installed distribution named `identifierPackageFALLBACK`, then `project.name`
+		in the `pyproject.toml` of the current working directory, then `identifierPackageFALLBACK`.
+	pathPackage : Path = _getPathPackage(identifierPackage)
+		Absolute path to the installed package directory, which installation fixes. Automatically resolved
+		from `identifierPackage` if not provided.
+	fileExtension : str = _getFileExtension(identifierPackage)
+		Default file extension, such as for modules that a code generator writes. If not provided, '.pyi' if
+		the classifiers of the package include 'Typing :: Stubs Only', and '.py' otherwise. Pass a value,
+		such as '.py' or '.pyx', to choose another extension.
 
 	Examples
 	--------
@@ -78,18 +120,19 @@ class PackageSettings:
 
 	identifierPackageFALLBACK: dataclasses.InitVar[str] = ''
 	"""Fallback package identifier used during initialization only."""
-	pathPackage: Path = dataclasses.field(default_factory=Path, metadata={'evaluateWhen': 'installing'})
+	pathPackage: Path = dataclasses.field(default_factory=Path)
 	"""Absolute path to the installed package."""
-	identifierPackage: str = dataclasses.field(default='', metadata={'evaluateWhen': 'packaging'})
+	identifierPackage: str = ''
 	"""Name of this package."""
-	fileExtension: str = dataclasses.field(default='.py', metadata={'evaluateWhen': 'installing'})
+	fileExtension: str = ''
 	"""Default file extension for files."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Initialize computed fields after dataclass initialization."""
-		self.identifierPackage = self.identifierPackage or _getIdentifierPackagePACKAGING(identifierPackageFALLBACK)
+		self.identifierPackage = self.identifierPackage or _getIdentifierPackage(identifierPackageFALLBACK)
 		if self.pathPackage == Path() and self.identifierPackage:
-			self.pathPackage = _getPathPackageINSTALLING(self.identifierPackage)
+			self.pathPackage = _getPathPackage(self.identifierPackage)
+		self.fileExtension = self.fileExtension or _getFileExtension(self.identifierPackage)
 
 def raiseIfNone[TypeSansNone](expression: TypeSansNone | None, errorMessage: str | None = None) -> TypeSansNone:
 	"""Convert the `expression` return annotation from '`cerPytainty | None`' to '`cerPytainty`' because `expression` cannot be `None`; `raise` an `Exception` if you're wrong.
