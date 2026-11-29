@@ -93,6 +93,7 @@ Rocklin
 rootdir
 rsample
 runtest
+samplerate
 Segura
 sequenceiterator
 sessionfinish
