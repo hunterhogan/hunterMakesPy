@@ -9,12 +9,12 @@ authors:
   family-names: Hogan
   email: HunterHogan@pm.me
 cff-version: 1.2.0
-commit: f2b991a7eb38964ed40b52fa9b917bf7d6f57147
-date-released: '2026-11-28'
+commit: 59a583685088a680c22c17f0ade13c72869a4e36
+date-released: '2026-11-29'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.10.2
-  description: The URL for hunterMakesPy 0.10.2.
+  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.10.3
+  description: The URL for hunterMakesPy 0.10.3.
 keywords:
 - input validation
 - module loading
@@ -23,9 +23,9 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterMakesPy
-repository-artifact: https://pypi.org/project/huntermakespy/0.10.2/
+repository-artifact: https://pypi.org/project/huntermakespy/0.10.3/
 repository-code: 
-  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.10.2
+  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.10.3
 title: hunterMakesPy
 url: https://github.com/hunterhogan/hunterMakesPy
-version: 0.10.2
+version: 0.10.3
