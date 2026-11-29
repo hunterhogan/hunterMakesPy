@@ -1,6 +1,7 @@
 """Package configuration and defensive programming utilities for Python projects."""
 from __future__ import annotations
 
+from importlib.metadata import metadata, PackageNotFoundError
 from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -12,22 +13,12 @@ if TYPE_CHECKING:
 	from importlib.machinery import ModuleSpec
 
 def _getIdentifierPackagePACKAGING(identifierPackageFALLBACK: str) -> str:
-	"""Get package name from pyproject.toml or fallback to provided value."""
+	"""Get package name from the metadata that packaging wrote, from pyproject.toml, or fallback to provided value."""
 	identifierPackage: str = identifierPackageFALLBACK
 	with contextlib.suppress(OSError, tomllib.TOMLDecodeError, KeyError):
 		identifierPackage = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['name'] or identifierPackageFALLBACK
-	return identifierPackage
-
-def _getPackageInstalled(identifierPackageFALLBACK: str) -> str:
-	"""Return `identifierPackageFALLBACK` if it names an installed package that has a location, or else return ''.
-
-	(AI generated docstring)
-	"""
-	identifierPackage: str = ''
-	with contextlib.suppress(ModuleNotFoundError, ValueError):
-		moduleSpecification: ModuleSpec | None = find_spec(identifierPackageFALLBACK)
-		if moduleSpecification and moduleSpecification.origin:
-			identifierPackage = identifierPackageFALLBACK
+	with contextlib.suppress(PackageNotFoundError, ValueError):
+		identifierPackage = metadata(identifierPackageFALLBACK)['Name']
 	return identifierPackage
 
 def _getPathPackageINSTALLING(identifierPackage: str) -> Path:
@@ -54,12 +45,12 @@ class PackageSettings:
 	Attributes
 	----------
 	identifierPackageFALLBACK : str = ''
-		Package identifier used only during initialization: first if it names an installed package, and
-		otherwise when discovery from `pyproject.toml` fails.
+		Fallback package identifier used only during initialization when automatic discovery fails.
 	identifierPackage : str = ''
-		Canonical name of the package. An explicit value takes precedence over `identifierPackageFALLBACK`
-		if it names an installed package, then `project.name` in `pyproject.toml` in the current working
-		directory, then `identifierPackageFALLBACK`.
+		Canonical name of the package. An explicit value takes precedence over `pyproject.toml`, then
+		`identifierPackageFALLBACK`. For `pyproject.toml`, the `Name` that packaging wrote to the metadata of
+		the installed distribution named `identifierPackageFALLBACK` takes precedence over `project.name` in
+		the `pyproject.toml` of the current working directory.
 	pathPackage : Path = _getPathPackageINSTALLING(identifierPackage)
 		Absolute path to the installed package directory. Automatically resolved from
 		`identifierPackage` if not provided.
@@ -96,11 +87,7 @@ class PackageSettings:
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Initialize computed fields after dataclass initialization."""
-		self.identifierPackage = (
-			self.identifierPackage
-			or _getPackageInstalled(identifierPackageFALLBACK)
-			or _getIdentifierPackagePACKAGING(identifierPackageFALLBACK)
-		)
+		self.identifierPackage = self.identifierPackage or _getIdentifierPackagePACKAGING(identifierPackageFALLBACK)
 		if self.pathPackage == Path() and self.identifierPackage:
 			self.pathPackage = _getPathPackageINSTALLING(self.identifierPackage)
 

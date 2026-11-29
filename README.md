@@ -122,9 +122,9 @@ encoded = autoDecodingRLE(arrayTarget)
 
 ## Configure Package Metadata at Runtime
 
-`PackageSettings` resolves the package name and installation path automatically. If
-`identifierPackageFALLBACK` names an installed package, `PackageSettings` uses that package;
-otherwise, it reads `project.name` from `pyproject.toml` in the current working directory.
+`PackageSettings` reads `pyproject.toml` automatically to resolve the package name and installation path.
+For an installed package, `PackageSettings` reads the name that packaging copied from `pyproject.toml`
+into the package's metadata, so the `pyproject.toml` in the current working directory cannot change it.
 
 ```python
 from hunterMakesPy import PackageSettings
