@@ -1,3 +1,4 @@
+# TODO decide whether I like the design of `intInnit`.
 # ruff: file-ignore[raise-within-try]
 """Validate integer inputs, calculate worker counts, and interpret string parameters.
 

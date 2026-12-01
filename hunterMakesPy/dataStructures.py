@@ -27,7 +27,7 @@ import re as regex
 import sys
 
 if TYPE_CHECKING:
-	from collections.abc import Callable, Iterable, Mapping
+	from collections.abc import Iterable, Mapping
 	from hunterMakesPy import 小于, 文义, 文件
 	from numpy import integer
 	from numpy.typing import NDArray
@@ -266,7 +266,7 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 			else:
 				listStrungUp.append(getattr(KitKat, '__name__', type(KitKat).__name__))
 		elif isinstance(KitKat, memoryview):
-			#=SIN= `contextlib.suppress`: a `memoryview` contributes text only when UTF-8 decoding succeeds, and only the failed decoding reports that.
+			#=SIN= `contextlib.suppress`: a `memoryview` contributes text only when UTF-8 decoding succeeds.
 			with contextlib.suppress(UnicodeDecodeError):
 				listStrungUp.append(str(KitKat, 'utf-8'))
 		elif isinstance(KitKat, dict):
@@ -282,7 +282,7 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 				drill(kat)
 		else:
 			try:
-				#ruff: ignore[unnecessary-dunder-call]
+				#ruff: ignore[unnecessary-dunder-call]  #=SIN= The point is to be thorough.
 				sharingIsCaring: str | None = KitKat.__str__()
 				if sharingIsCaring is not None:
 					listStrungUp.append(sharingIsCaring)
@@ -387,7 +387,7 @@ def updateExtendPolishDictionaryLists(*dictionaryLists: Mapping[文件, Iterable
 	if destroyDuplicates:
 		ePluribusUnum = dict(zip(ePluribusUnum.keys(), map(list, map(dict.fromkeys, ePluribusUnum.values())), strict=True))
 	if reorderLists:
-		#=SIN= `sorted` is broken.
-		ePluribusUnum = dict(zip(ePluribusUnum.keys(), map(cast('Callable[[list[文义]], list[文义]]', sorted), ePluribusUnum.values()), strict=True))
+		# ty: ignore[invalid-argument-type]  https://github.com/astral-sh/ty/issues/2799
+		ePluribusUnum = dict(zip(ePluribusUnum.keys(), map(sorted, ePluribusUnum.values()), strict=True))
 
 	return ePluribusUnum
