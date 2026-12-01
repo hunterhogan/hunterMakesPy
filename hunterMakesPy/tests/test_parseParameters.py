@@ -97,7 +97,7 @@ def test_defineConcurrencyLimitError(limit: str, cpuTotal: int, expected: type[E
 	pytest.param(numpy.array([89, 144]), [89, 144], id='arrayNumpy'),
 ))
 def test_intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None, parameterType: type | None, expected: list[int]) -> None:
-	"""`listMemoryviewUTF8ArabicIndic` decodes as UTF-8 (RFC 3629), which the target's docstring does not name, to the Arabic-Indic digits for 21.
+	"""`listMemoryviewUTF8ArabicIndic` holds the Arabic-Indic digits for 21, encoded as UTF-8 (RFC 3629).
 
 	(AI generated docstring)
 	"""
@@ -135,12 +135,9 @@ def test_intInnitGenerated(listInt: list[int]) -> None:
 	pytest.param([Fraction(27, 2)], ValueError, messageElement, id='listFractionFractional'),
 ), indirect=['listInt_Allegedly'])
 def test_intInnitError(listInt_Allegedly: Collection[Any] | int | None, parameterName: str | None, parameterType: type | None, expected: type[Exception], message: str) -> None:
-	"""`bytes`, `bytearray`, and `memoryview` elements are decoded as UTF-8 (RFC 3629), which the target's docstring does not name.
+	"""`listBytesUndecodable` and `listBytearrayUTF16` are not UTF-8 (RFC 3629): `0xff` is never a UTF-8 byte, and UTF-16 begins with `0xff 0xfe`.
 
 	(AI generated docstring)
-
-	`listBytesUndecodable` and `listBytearrayUTF16` are not UTF-8: `0xff` is never a UTF-8 byte, and UTF-16 begins with the
-	byte-order mark `0xff 0xfe`.
 	"""
 	with pytest.raises(expected, match=regex.escape(message.format(parameterName=parameterName or 'the parameter', parameterType=parameterType or list))):
 		intInnit(listInt_Allegedly, parameterName, parameterType)  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]

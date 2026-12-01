@@ -143,12 +143,9 @@ def test_removeExtraWhitespace(string: str, expected: str) -> None:
 	pytest.param((memoryview(b''),), [''], id='memoryviewEmpty'),
 ))
 def test_stringItUp(scrapPile: tuple[Any, ...], expected: list[str]) -> None:
-	"""Each `memoryview` is decoded as UTF-8 (RFC 3629), which the target's docstring does not name.
+	"""The bytes of `memoryviewUndecodable` (the 256 byte values in order) and `memoryviewLatin1` (`café`) are not UTF-8 (RFC 3629).
 
 	(AI generated docstring)
-
-	The 256 byte values in order and Latin-1 `café` are not UTF-8, so `memoryviewUndecodable` and `memoryviewLatin1` contribute
-	nothing.
 	"""
 	assertEqualTo(stringItUp(*scrapPile), expected, stringItUp.__name__, *scrapPile)
 

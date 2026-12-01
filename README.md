@@ -9,7 +9,7 @@ Utilities for converting mixed input to integers, calculating CPU limits, handli
 
 ### Convert Mixed Input to Validated Integers
 
-Accepts strings, floats, complex numbers, and binary data and returns a list of validated integers. Ambiguous or incompatible values produce descriptive errors.
+Accepts strings, floats, complex numbers, and UTF-8 binary data and returns a list of validated integers. Ambiguous or incompatible values produce descriptive errors.
 
 ```python
 from hunterMakesPy.parseParameters import intInnit

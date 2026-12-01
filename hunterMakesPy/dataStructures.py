@@ -222,8 +222,8 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 	*scrapPile : Any
 		(scrap2pile) Values or nested data structures to unpack and convert. No arguments produce
 		an empty `list`. `bytes` and `bytearray` contribute their Python string representations.
-		A `memoryview` contributes decoded text when text decoding succeeds. Other iterables
-		contribute their elements and are consumed.
+		A `memoryview` contributes its text if its bytes are UTF-8, and contributes nothing
+		otherwise. Other iterables contribute their elements and are consumed.
 
 	Returns
 	-------
