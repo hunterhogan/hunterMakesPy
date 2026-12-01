@@ -1,4 +1,17 @@
-"""Package configuration and defensive programming utilities for Python projects."""
+"""Package configuration and defensive programming utilities for Python projects.
+
+(AI generated docstring)
+
+Contents
+--------
+Functions
+	raiseIfNone
+		Return the value of an expression, or raise `ValueError` if the value is `None`.
+
+Classes
+	PackageSettings
+		Store the identifier, the installation path, and the default file extension of a package.
+"""
 from __future__ import annotations
 
 from importlib.metadata import metadata, PackageNotFoundError
@@ -79,7 +92,7 @@ def _getFileExtension(identifierPackage: str) -> str:
 class PackageSettings:
 	"""Configuration container for Python package metadata and runtime settings.
 
-	This `class` provides a simple way to store and access basic information about a Python package,
+	This `class` provides a simple way to store and access basic information about a Python package.
 	It will automatically resolve the package identifier, the installation path, and the default file
 	extension if they are not passed to the `class` constructor. Python `dataclasses` are easy to subtype
 	and extend.
@@ -87,14 +100,16 @@ class PackageSettings:
 	Attributes
 	----------
 	identifierPackageFALLBACK : str = ''
-		Fallback package identifier used only during initialization when automatic discovery fails.
+		Identifier of the installed distribution whose metadata `Name` becomes `identifierPackage`,
+		and the last fallback for `identifierPackage`. Used during initialization only.
 	identifierPackage : str = _getIdentifierPackage(identifierPackageFALLBACK)
 		Canonical name of the package, which packaging fixes. An explicit value takes precedence over the
 		metadata `Name` of the installed distribution named `identifierPackageFALLBACK`, then `project.name`
 		in the `pyproject.toml` of the current working directory, then `identifierPackageFALLBACK`.
 	pathPackage : Path = _getPathPackage(identifierPackage)
 		Absolute path to the installed package directory, which installation fixes. Automatically resolved
-		from `identifierPackage` if not provided.
+		from `identifierPackage` if not provided. If Python cannot find a package named
+		`identifierPackage`, the path is the current working directory.
 	fileExtension : str = _getFileExtension(identifierPackage)
 		Default file extension, such as for modules that a code generator writes. If not provided, '.pyi' if
 		the classifiers of the package include 'Typing :: Stubs Only', and '.py' otherwise. Pass a value,

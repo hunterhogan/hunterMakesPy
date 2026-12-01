@@ -1,4 +1,32 @@
-"""I type, you type, we all `type` for `theTypes`."""
+"""I type, you type, we all `type` for `theTypes`.
+
+(AI generated docstring)
+
+You can use these type aliases, protocols, and type variables in annotations. The package
+`hunterMakesPy` re-exports each of them.
+
+Contents
+--------
+Type Aliases
+	ConcurrencyLimit
+		Specify a number of concurrent workers.
+	identifierDotAttribute
+		String representing a dotted attribute identifier.
+
+Protocols
+	CallableFunction
+		Annotate a function in place of `Callable` so that type checkers accept `__name__`.
+	Ordinals
+		Annotate a value that comparison operators can order.
+
+Type Variables
+	小于
+		Type variable bound to `Ordinals`.
+	文义
+		Unbounded type variable.
+	文件
+		Type variable bound to `Hashable`.
+"""
 from __future__ import annotations
 
 from collections.abc import Hashable
@@ -14,6 +42,14 @@ identifierDotAttribute: TypeAlias = str
 """
 
 ConcurrencyLimit: TypeAlias = bool | float | int | None
+"""Specify a number of concurrent workers.
+
+(AI generated docstring)
+
+`hunterMakesPy.parseParameters.defineConcurrencyLimit` converts a `ConcurrencyLimit` to a worker
+count. A `ConcurrencyLimit` can be a count of workers, a fraction of the CPUs, a count or fraction
+of CPUs to reserve, `True` for one worker, or `False`, `None`, or zero for every CPU.
+"""
 
 class Ordinals(Protocol):
 	"""Any Python `object` `type` that may be ordered before or after a comparable `object` `type` by comparison operators."""
@@ -27,8 +63,20 @@ class Ordinals(Protocol):
 		...
 
 小于 = TypeVar('小于', bound=Ordinals)
+"""Type variable for a value that comparison operators can order, bound to `Ordinals`.
+
+(AI generated docstring)
+"""
 文件 = TypeVar('文件', bound=Hashable)
+"""Type variable for a hashable value, such as a `dict` key, bound to `Hashable`.
+
+(AI generated docstring)
+"""
 文义 = TypeVar('文义')
+"""Unbounded type variable for a value of any type.
+
+(AI generated docstring)
+"""
 
 @runtime_checkable
 class CallableFunction[**P, R](Protocol):

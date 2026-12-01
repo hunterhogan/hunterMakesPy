@@ -20,10 +20,14 @@ Semantic Constants
 		Signal an error state with a visually distinctive numeric value.
 	inclusive
 		Express inclusion or exclusion of a boundary value.
+	oneIndexed
+		Express that the adjustment to a value is due to one-based indexing.
 	zeroIndexed
 		Express that the adjustment to a value is due to zero-based indexing.
 
 ANSI Terminal Color
+	ansiColor
+		Look up ANSI escape codes for terminal text and background colors.
 	ansiColorReset
 		Reset terminal text color and background to default settings.
 	AnsiColors
@@ -232,7 +236,7 @@ References
 ----------
 [1] Built-in Functions - `range` (Python documentation)
 	https://docs.python.org/3/library/functions.html#func-range
-[2] Built-in Types - `slice` (Python documentation)
+[2] Built-in Functions - `slice` (Python documentation)
 	https://docs.python.org/3/library/functions.html#slice
 [3] `random` - Generate pseudo-random numbers (Python documentation)
 	https://docs.python.org/3/library/random.html
@@ -327,7 +331,7 @@ References
 # Always define color and background color at the same time.
 
 ansiColorReset: Final[str] = '\x1b[0m'
-"""Reset terminal text color and background to default settings.
+r"""Reset terminal text color and background to default settings.
 
 The identifier `ansiColorReset` holds the ANSI escape sequence [1] `\x1b[0m` that resets terminal
 foreground and background colors to their default values. You can use `ansiColorReset` after printing
@@ -351,16 +355,16 @@ Examples
 You can use `ansiColorReset` to reset colors after printing colored output:
 
 >>> import sys
->>> sys.stdout.write(f"{ansiColors.GreenOnBlack}Success{ansiColorReset}\n")
+>>> sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
 
 You can use `ansiColorReset` in f-strings for inline color resets:
 
->>> message = f"{ansiColors.YellowOnRed}Error{ansiColorReset}: Invalid input"
+>>> message = f"{ansiColor.YellowOnRed}Error{ansiColorReset}: Invalid input"
 >>> print(message)
 
 You can use `ansiColorReset` after multiple colored segments:
 
->>> sys.stdout.write(f"{ansiColors.WhiteOnBlue}Header{ansiColorReset}\n")
+>>> sys.stdout.write(f"{ansiColor.WhiteOnBlue}Header{ansiColorReset}\n")
 >>> # ... more output ...
 >>> sys.stdout.write(ansiColorReset)  # Ensure reset before exit
 
@@ -382,19 +386,19 @@ class AnsiColors(NamedTuple):
 
 	ANSI escape sequences [1] control terminal display attributes by embedding special character
 	sequences in output text. The sequences in `AnsiColors` use the format
-	`\\x1b[foreground;backgroundm` where foreground and background are numeric color codes. Each
+	`\x1b[foreground;backgroundm` where foreground and background are numeric color codes. Each
 	sequence sets both colors simultaneously to ensure sufficient contrast regardless of the
 	terminal's default color scheme.
 
 	You can access color combinations through attribute names following the pattern
 	`ForegroundOnBackground`, such as `BlackOnCyan` or `WhiteOnRed`. The colors were chosen to
 	provide strong visual contrast while remaining comfortable to read during extended debugging
-	sessions. Always use `ansiColorReset` [3] after colored output to return the terminal to default
+	sessions. Always use `ansiColorReset` after colored output to return the terminal to default
 	colors.
 
-	The `NamedTuple` [4] base class makes `AnsiColors` immutable and provides both attribute access
-	and sequence indexing. You can access colors by name (`ansiColors.GreenOnBlack`) or by index
-	(`ansiColors[0]`), enabling dynamic color selection based on computed indices.
+	The `NamedTuple` [3] base class makes `AnsiColors` immutable and provides both attribute access
+	and sequence indexing. You can access colors by name (`ansiColor.GreenOnBlack`) or by index
+	(`ansiColor[0]`), enabling dynamic color selection based on computed indices.
 
 	Attributes
 	----------
@@ -441,22 +445,29 @@ class AnsiColors(NamedTuple):
 	YellowOnRed : str
 		ANSI escape sequence for yellow text on red background.
 
+	See Also
+	--------
+	`ansiColorReset`
+		Reset terminal text color and background after colored output.
+	`ansiColor`
+		Look up the color combinations through the instance of `AnsiColors` that the package exports.
+
 	Examples
 	--------
 	You can access color combinations by attribute name:
 
 	>>> import sys
-	>>> sys.stdout.write(f"{ansiColors.GreenOnBlack}Success{ansiColorReset}\\n")
+	>>> sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
 
 	You can use boolean indexing to select colors based on conditions:
 
-	>>> matchColor = (ansiColors.YellowOnRed, ansiColors.GreenOnBlack)[resultMatches]
-	>>> sys.stdout.write(f"{matchColor}{result}{ansiColorReset}\\n")
+	>>> matchColor = (ansiColor.YellowOnRed, ansiColor.GreenOnBlack)[resultMatches]
+	>>> sys.stdout.write(f"{matchColor}{result}{ansiColorReset}\n")
 
 	You can use computed indices to select colors dynamically:
 
-	>>> colorIndex = int(identifier, 36) % len(ansiColors)
-	>>> sys.stdout.write(f"{ansiColors[colorIndex]}{identifier}{ansiColorReset}")
+	>>> colorIndex = int(identifier, 36) % len(ansiColor)
+	>>> sys.stdout.write(f"{ansiColor[colorIndex]}{identifier}{ansiColorReset}")
 
 	This pattern provides consistent color assignment for identifiers based on their string
 	representation, making repeated identifiers appear in the same color across multiple runs.
@@ -464,8 +475,8 @@ class AnsiColors(NamedTuple):
 	You can combine multiple colored segments in output:
 
 	>>> sys.stdout.write(
-	...     f"{ansiColors.WhiteOnBlue}Status: {ansiColorReset}"
-	...     f"{ansiColors.GreenOnBlack}Complete{ansiColorReset}\\n"
+	...     f"{ansiColor.WhiteOnBlue}Status: {ansiColorReset}"
+	...     f"{ansiColor.GreenOnBlack}Complete{ansiColorReset}\n"
 	... )
 
 	References
@@ -474,9 +485,7 @@ class AnsiColors(NamedTuple):
 		https://en.wikipedia.org/wiki/ANSI_escape_code
 	[2] Color contrast - Wikipedia
 		https://en.wikipedia.org/wiki/Contrast_(vision)#Color_contrast
-	[3] ansiColorReset
-
-	[4] Built-in Types - `typing.NamedTuple` (Python documentation)
+	[3] `typing.NamedTuple` (Python documentation)
 		https://docs.python.org/3/library/typing.html#typing.NamedTuple
 	"""
 
@@ -503,3 +512,11 @@ class AnsiColors(NamedTuple):
 	YellowOnRed: str = '\x1b[33;41m'
 
 ansiColor = AnsiColors()
+"""Look up ANSI escape codes for terminal text and background colors.
+
+(AI generated docstring)
+
+You can read a color combination by name, such as `ansiColor.GreenOnBlack`, or by index, such as
+`ansiColor[0]`. Each value sets the text color and the background color. Write `ansiColorReset`
+after the colored text.
+"""

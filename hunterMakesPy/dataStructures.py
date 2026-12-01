@@ -215,7 +215,8 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 	(AI generated docstring)
 
 	You can collect text from nested inputs into a flat `list`. Dictionaries contribute both keys
-	and values. Strings contribute their full text, and callables contribute their names.
+	and values. Strings contribute their full text. Callables contribute their names, and a callable
+	without `__name__`, such as a `functools.partial` object, contributes the name of its type.
 
 	Parameters
 	----------

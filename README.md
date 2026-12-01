@@ -50,6 +50,18 @@ from hunterMakesPy import raiseIfNone
 config = raiseIfNone(getConfig(), "Missing configuration")
 ```
 
+## Annotate Functions Whose Names You Read
+
+Annotate a function with `CallableFunction` instead of `Callable` when your code reads `__name__`. `CallableFunction[[int, int], int]` checks a signature the same way that `Callable[[int, int], int]` does, and type checkers also accept `__name__` and `__qualname__`.
+
+```python
+from hunterMakesPy import CallableFunction
+from operator import add
+
+direction: CallableFunction[[int, int], int] = add
+direction.__name__  # "add"
+```
+
 ## Replace Ambiguous Numeric Literals with Semantic Names
 
 Use `decreasing` instead of `-1`, `inclusive` for boundary adjustments, and `zeroIndexed` for index conversions. Intent becomes explicit and the code reads as prose.
@@ -60,6 +72,16 @@ from hunterMakesPy import decreasing, inclusive, zeroIndexed
 rangeEnd = lengthSequence + inclusive
 indexLast = lengthSequence - zeroIndexed
 step = decreasing
+```
+
+## Color Terminal Text with High-Contrast Pairs
+
+`ansiColor` holds 21 ANSI escape sequences, and each sequence sets both the text color and the background color, such as `ansiColor.YellowOnRed`. Write `ansiColorReset` after the colored text.
+
+```python
+from hunterMakesPy import ansiColor, ansiColorReset
+
+print(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}")
 ```
 
 ## Import Modules by Dot-Notation Path or File Path
@@ -75,18 +97,19 @@ parse = importPathFilename2Identifier("path/to/asdl.py", "parse")
 
 ## Create Directories Safely and Write Files with Formatting
 
-Write to `"deep/nested/path/file.txt"` and parent directories are created automatically. `writePython` removes unused imports and sorts import statements before writing.
+Write to `"deep/nested/path/file.txt"` and parent directories are created automatically. `appendStringToHere` adds text to the end of a file. `writePython` removes unused imports and sorts import statements before writing.
 
 ```python
-from hunterMakesPy.kitFilesystem import writeStringToHere, writePython
+from hunterMakesPy.kitFilesystem import appendStringToHere, writePython, writeStringToHere
 
-writeStringToHere("content", "nested/dirs/file.txt")  # Creates dirs
-writePython(sourceCode, "output/module.py")           # Formats, then writes
+writeStringToHere("content", "nested/dirs/file.txt")         # Creates dirs
+appendStringToHere("more content", "nested/dirs/file.txt")   # Adds to the end
+writePython(sourceCode, "output/module.py")                  # Formats, then writes
 ```
 
 ## Extract Strings from Arbitrarily Nested Data
 
-Recursively traverse dictionaries, lists, tuples, and sets and collect every string value into a flat list.
+Recursively traverse dictionaries, lists, tuples, sets, and other iterables and collect a string for every key and value into a flat list. Numbers and other values contribute their `str` representations, and functions contribute their names.
 
 ```python
 from hunterMakesPy.dataStructures import stringItUp
@@ -115,9 +138,11 @@ merged = updateExtendPolishDictionaryLists(
 Encode repetitive patterns and consecutive sequences using run-length encoding and Python `range` syntax. The resulting string evaluates back to the original data.
 
 ```python
+import numpy
 from hunterMakesPy.dataStructures import autoDecodingRLE
 
-encoded = autoDecodingRLE(arrayTarget)
+encoded = autoDecodingRLE(numpy.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9, 13, 13, 13, 13, 13, 21]))
+# Returns: "[*range(10)]+[9]*3+[13]*5+[21]"
 ```
 
 ## Configure Package Metadata at Runtime
