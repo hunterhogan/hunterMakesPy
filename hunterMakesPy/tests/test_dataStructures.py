@@ -138,9 +138,18 @@ def test_removeExtraWhitespace(string: str, expected: str) -> None:
 	pytest.param((StrFormatsBadSpecification(),), [], id='objectStrFormatsBadSpecification'),
 	pytest.param(('NE', listContainsItself, 'SW'), ['NE', '[[...]]'], id='listContainsItself'),
 	pytest.param((memoryview(bytes(range(256))),), [], id='memoryviewUndecodable'),
+	pytest.param((memoryview('café'.encode('latin-1')),), [], id='memoryviewLatin1'),
+	pytest.param((memoryview('東京'.encode()),), ['東京'], id='memoryviewUTF8'),
+	pytest.param((memoryview(b''),), [''], id='memoryviewEmpty'),
 ))
 def test_stringItUp(scrapPile: tuple[Any, ...], expected: list[str]) -> None:
-	"""`memoryviewUndecodable` is an accepted recording: `charset_normalizer` finds no encoding for the 256 byte values in order, so nothing is contributed."""
+	"""Each `memoryview` is decoded as UTF-8 (RFC 3629), which the target's docstring does not name.
+
+	(AI generated docstring)
+
+	The 256 byte values in order and Latin-1 `café` are not UTF-8, so `memoryviewUndecodable` and `memoryviewLatin1` contribute
+	nothing.
+	"""
 	assertEqualTo(stringItUp(*scrapPile), expected, stringItUp.__name__, *scrapPile)
 
 @pytest.mark.parametrize('scrapPile, expected', (

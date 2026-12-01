@@ -18,10 +18,9 @@ Functions
 """
 from __future__ import annotations
 
-from charset_normalizer import CharsetMatch
 from types import FunctionType
 from typing import cast, overload, TYPE_CHECKING
-import charset_normalizer
+import contextlib
 import itertools
 import operator
 import re as regex
@@ -266,9 +265,9 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 			else:
 				listStrungUp.append(getattr(KitKat, '__name__', type(KitKat).__name__))
 		elif isinstance(KitKat, memoryview):
-			decodedString: CharsetMatch | None = charset_normalizer.from_bytes(KitKat.tobytes()).best()
-			if decodedString:
-				listStrungUp.append(str(decodedString))
+			#=SIN= `contextlib.suppress`: a `memoryview` contributes text only when UTF-8 decoding succeeds, and only the failed decoding reports that.
+			with contextlib.suppress(UnicodeDecodeError):
+				listStrungUp.append(str(KitKat, 'utf-8'))
 		elif isinstance(KitKat, dict):
 			DictDact: dict[Any, Any] = cast('dict[Any, Any]', KitKat)
 			for broken, piece in DictDact.items():

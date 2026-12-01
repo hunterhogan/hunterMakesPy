@@ -23,7 +23,6 @@ from __future__ import annotations
 
 from fractions import Fraction
 from typing import TYPE_CHECKING
-import charset_normalizer
 import multiprocessing
 import sys
 
@@ -204,7 +203,7 @@ def intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None = Non
 			if isinstance(number, memoryview):
 				number = number.tobytes()
 			if isinstance(number, (bytes, bytearray)):
-				number = str(charset_normalizer.from_bytes(number).best())
+				number = str(number, 'utf-8')
 			if isinstance(number, complex):
 				if number.imag != 0:
 					raise ValueError
