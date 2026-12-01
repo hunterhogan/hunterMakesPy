@@ -19,8 +19,6 @@ Functions
 from __future__ import annotations
 
 from charset_normalizer import CharsetMatch
-from humpy_cytoolz.dicttoolz import valmap as mapValues
-from humpy_cytoolz.functoolz import compose
 from types import FunctionType
 from typing import cast, overload, TYPE_CHECKING
 import charset_normalizer
@@ -384,9 +382,9 @@ def updateExtendPolishDictionaryLists(*dictionaryLists: Mapping[文件, Iterable
 				raise TypeError from error
 
 	if destroyDuplicates:
-		ePluribusUnum = mapValues(compose(list, dict.fromkeys), ePluribusUnum)  # ty: ignore[invalid-argument-type]
+		ePluribusUnum = dict(zip(ePluribusUnum.keys(), map(list, map(dict.fromkeys, ePluribusUnum.values())), strict=True))
 	if reorderLists:
 		#=SIN= `sorted` is broken.
-		ePluribusUnum = mapValues(cast('Callable[[list[文义]], list[文义]]', sorted), ePluribusUnum)
+		ePluribusUnum = dict(zip(ePluribusUnum.keys(), map(cast('Callable[[list[文义]], list[文义]]', sorted), ePluribusUnum.values()), strict=True))
 
 	return ePluribusUnum
