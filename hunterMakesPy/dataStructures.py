@@ -22,7 +22,8 @@ from charset_normalizer import CharsetMatch
 from types import FunctionType
 from typing import cast, overload, TYPE_CHECKING
 import charset_normalizer
-import more_itertools
+import itertools
+import operator
 import re as regex
 import sys
 
@@ -101,8 +102,9 @@ def autoDecodingRLE(arrayTarget: NDArray[integer[Any]], *, assumeAddSpaces: bool
 		if arraySlice.ndim == 1:
 			arraySliceAsList: list[int | range] = []
 			cache_consecutiveGroup_addMe: dict[range, list[int] | list[range]] = {}
-			for consecutiveGroup in more_itertools.consecutive_groups(arraySlice.tolist()):
-				ImaSerious: list[int] = list(consecutiveGroup)
+			listIntegers: list[int] = arraySlice.tolist()
+			for _integerLessIndex, consecutiveGroup in itertools.groupby(zip(map(operator.sub, listIntegers, itertools.count()), listIntegers, strict=True), key=operator.itemgetter(0)):
+				ImaSerious: list[int] = list(map(operator.itemgetter(1), consecutiveGroup))
 				rangeConsecutiveGroup: range = range(ImaSerious[0], ImaSerious[-1] + 1)
 				if rangeConsecutiveGroup in cache_consecutiveGroup_addMe:
 					addMe = cache_consecutiveGroup_addMe[rangeConsecutiveGroup]
@@ -132,12 +134,13 @@ def autoDecodingRLE(arrayTarget: NDArray[integer[Any]], *, assumeAddSpaces: bool
 
 			listRangeAndTuple: list[int | range | tuple[int | range, int]] = []
 			cache_malkovichGrouped_addMe: dict[tuple[int | range, int], list[tuple[int | range, int]] | list[int | range]] = {}
-			for malkovichGrouped in more_itertools.run_length.encode(arraySliceAsList):
+			for malkovich, malkovichRun in itertools.groupby(arraySliceAsList):
+				malkovichGrouped: tuple[int | range, int] = (malkovich, len(list(malkovichRun)))
 				if malkovichGrouped in cache_malkovichGrouped_addMe:
 					addMe = cache_malkovichGrouped_addMe[malkovichGrouped]
 				else:
 					lengthMalkovich: int = malkovichGrouped[-1]
-					malkovichAsList: list[int | range] = list(more_itertools.run_length.decode([malkovichGrouped]))
+					malkovichAsList: list[int | range] = [malkovich] * lengthMalkovich
 					malkovichMalkovich: str = f"[{malkovichGrouped[0]}]*{lengthMalkovich}"
 
 					option1 = [malkovichGrouped]
