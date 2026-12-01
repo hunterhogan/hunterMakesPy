@@ -7,7 +7,7 @@ You can use this module to convert integer-compatible inputs into lists of integ
 worker counts from absolute or fractional limits, and interpret strings as `True`, `False`, or
 `None`. Integer validation reports incompatible values with context about the caller's parameter.
 Worker-count calculation uses the system CPU count from `multiprocessing` by default and also
-accepts numeric strings. Binary integer inputs use `charset_normalizer` for text decoding.
+accepts numeric strings. Integer validation decodes binary inputs as UTF-8 text.
 
 Contents
 --------
@@ -23,7 +23,6 @@ from __future__ import annotations
 
 from fractions import Fraction
 from typing import TYPE_CHECKING
-import charset_normalizer
 import multiprocessing
 import sys
 
@@ -148,8 +147,8 @@ def intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None = Non
 	listInt_Allegedly : Collection[Any]
 		Nonempty collection of integer-compatible values. Accepted elements include `int`, NumPy
 		integers, `str`, `float`, `decimal.Decimal`, `fractions.Fraction`, and `complex` values
-		with zero imaginary part. Text and decoded `bytes`, `bytearray`, or `memoryview` must
-		represent integers. The collection must support `len` and iteration.
+		with zero imaginary part. `bytes`, `bytearray`, and `memoryview` values are decoded as
+		UTF-8 text. Text must represent integers. The collection must support `len` and iteration.
 	parameterName : str = 'the parameter'
 		Name of the caller's parameter for error messages. Omitted text, `None`, and empty text
 		use `'the parameter'`.
@@ -166,7 +165,8 @@ def intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None = Non
 	------
 	ValueError
 		If the input is `None` or empty, or an element cannot represent an integer exactly.
-		Rejected values include `13.5`, `'NW'`, infinity, and `13+1j`.
+		Rejected values include `13.5`, `'NW'`, infinity, `13+1j`, and binary values that are
+		not UTF-8.
 	TypeError
 		If the input has no length or cannot be iterated, or an element is a boolean or an
 		incompatible type, such as `None` or a `list`.
@@ -204,7 +204,7 @@ def intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None = Non
 			if isinstance(number, memoryview):
 				number = number.tobytes()
 			if isinstance(number, (bytes, bytearray)):
-				number = str(charset_normalizer.from_bytes(number).best())
+				number = str(number, 'utf-8')
 			if isinstance(number, complex):
 				if number.imag != 0:
 					raise ValueError

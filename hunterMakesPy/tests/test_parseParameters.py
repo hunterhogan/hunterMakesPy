@@ -90,12 +90,17 @@ def test_defineConcurrencyLimitError(limit: str, cpuTotal: int, expected: type[E
 	pytest.param([b'123'], [123], id='listBytes'),
 	pytest.param([bytearray(b'21')], [21], id='listBytearray'),
 	pytest.param([memoryview(b'9999999999')], [9999999999], id='listMemoryview'),
+	pytest.param([memoryview('٢١'.encode())], [21], id='listMemoryviewUTF8ArabicIndic'),
 	pytest.param([numpy.int64(89), numpy.int32(144)], [89, 144], id='listNumpyIntegers'),
 	pytest.param([Decimal('233.0'), Fraction(754, 2)], [233, 377], id='listDecimalFractionWhole'),
 	pytest.param(['9007199254740993'], [9007199254740993], id='listStringAbove2上53'),
 	pytest.param(numpy.array([89, 144]), [89, 144], id='arrayNumpy'),
 ))
 def test_intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None, parameterType: type | None, expected: list[int]) -> None:
+	"""`listMemoryviewUTF8ArabicIndic` holds the Arabic-Indic digits for 21, encoded as UTF-8 (RFC 3629).
+
+	(AI generated docstring)
+	"""
 	listInt: list[int] = intInnit(listInt_Allegedly, parameterName, parameterType)
 	assertEqualTo((listInt, [*map(type, listInt)]), (expected, [*map(type, expected)]), intInnit.__name__, listInt_Allegedly, parameterName, parameterType)
 
@@ -121,6 +126,8 @@ def test_intInnitGenerated(listInt: list[int]) -> None:
 	pytest.param([34.5 + 0j], ValueError, messageElement, id='listComplexFractional'),
 	pytest.param([b'\x00'], ValueError, messageElement, id='listBytesNull'),
 	pytest.param([memoryview(b'\x00')], ValueError, messageElement, id='listMemoryviewNull'),
+	pytest.param([b'\xff'], ValueError, messageElement, id='listBytesUndecodable'),
+	pytest.param([bytearray('21'.encode('utf-16'))], ValueError, messageElement, id='listBytearrayUTF16'),
 	pytest.param([None], TypeError, messageElement, id='listNone'),
 	pytest.param([[17, 39]], TypeError, messageElement, id='listNested'),
 	pytest.param(ListGrowsWhenIterated([13, 21, 34]), RuntimeError, 'length of `{parameterName}` change from `3` to `4`', id='listGrowsWhenIterated'),
@@ -128,6 +135,10 @@ def test_intInnitGenerated(listInt: list[int]) -> None:
 	pytest.param([Fraction(27, 2)], ValueError, messageElement, id='listFractionFractional'),
 ), indirect=['listInt_Allegedly'])
 def test_intInnitError(listInt_Allegedly: Collection[Any] | int | None, parameterName: str | None, parameterType: type | None, expected: type[Exception], message: str) -> None:
+	"""`listBytesUndecodable` and `listBytearrayUTF16` are not UTF-8 (RFC 3629): `0xff` is never a UTF-8 byte, and UTF-16 begins with `0xff 0xfe`.
+
+	(AI generated docstring)
+	"""
 	with pytest.raises(expected, match=regex.escape(message.format(parameterName=parameterName or 'the parameter', parameterType=parameterType or list))):
 		intInnit(listInt_Allegedly, parameterName, parameterType)  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
