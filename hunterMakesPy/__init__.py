@@ -36,7 +36,7 @@ Terminal Colors
 
 Type Definitions
 	CallableFunction
-		Annotate a function in place of `Callable` so that type checkers accept `__name__`.
+		Annotate a function that must have a name, in place of `Callable`.
 	ConcurrencyLimit
 		Type alias for the values that specify a number of concurrent workers.
 	identifierDotAttribute

@@ -15,7 +15,7 @@ Type Aliases
 
 Protocols
 	CallableFunction
-		Annotate a function in place of `Callable` so that type checkers accept `__name__`.
+		Annotate a function that must have a name, in place of `Callable`.
 	Ordinals
 		Annotate a value that comparison operators can order.
 
@@ -80,23 +80,41 @@ class Ordinals(Protocol):
 
 @runtime_checkable
 class CallableFunction[**P, R](Protocol):
-	"""Annotate a function in place of `Callable` so that type checkers accept `__name__`.
+	"""Annotate a function that must have a name, in place of `Callable`.
 
 	(AI generated docstring)
 
-	You can write `CallableFunction` wherever you would write `collections.abc.Callable` and the
-	value is a function. `CallableFunction[[int], str]` means the same as `Callable[[int], str]`,
-	and the type checker also knows that the function has `__name__` and `__qualname__`. Use
-	`CallableFunction` when ty reports that `Callable` has no attribute `__name__`.
+	You can write `CallableFunction` wherever you would write `collections.abc.Callable`, if the
+	value must have a name. `CallableFunction[[int], str]` describes the same signature as
+	`Callable[[int], str]`, and it also requires `__name__` and `__qualname__`.
 
-	A `Callable` does not always have `__name__`. An instance of a class with a `__call__` method
-	is a `Callable`, but the instance usually has no `__name__`. Each type checker handles this gap
-	differently: ty reports an error, and mypy and pyright assume that every `Callable` has the
-	attributes of a function [1][2][3]. `CallableFunction` closes the gap for each type checker.
+	The Gap Between Reality and Type Checking
+	-----------------------------------------
+	Not every `Callable` has `__name__`. An instance of a class with a `__call__` method is a
+	`Callable`, but the instance usually has no `__name__`. Type checkers handle this gap in
+	different ways.
 
-	Accepted Functions
-	------------------
-	A type checker accepts each of the following values as a `CallableFunction`.
+	- A type checker can pretend that every `Callable` has `__name__`. That is a lie, and your
+		code could raise an `AttributeError` that you did not expect.
+	- A type checker can report that it cannot guarantee `__name__`. You must guarantee
+		`__name__` yourself, which defeats the purpose of a type checker.
+
+	`CallableFunction` tries to bridge the gap. It makes the type checker more useful, and it does
+	not suppress or hide a diagnostic. Your code can read `__name__`, because the annotation
+	requires `__name__`. The type checker can report code that supplies a value without `__name__`.
+
+	`CallableFunction` depends on what the type checker knows about the value. If the type checker
+	incorrectly believes that the value has `__name__`, the type checker can accept the value.
+	`CallableFunction` does not check the value at runtime.
+
+	See Also
+	--------
+	`hunterMakesPy.coping.raiseIfNone`
+		Make the type checker more useful when a value might be `None`.
+
+	Functions With Names
+	--------------------
+	Each of the following values has `__name__` and `__qualname__`.
 
 	- A function defined with Python keyword `def`, and a `lambda` function.
 	- A built-in function, such as `len`, `operator.add`, `operator.pos`, and `operator.neg`.
@@ -104,18 +122,17 @@ class CallableFunction[**P, R](Protocol):
 	- A function decorated with `functools.cache` or `functools.lru_cache`.
 	- A function decorated by a decorator that uses `functools.wraps`.
 
-	A type checker rejects each of the following values as a `CallableFunction`.
+	The following values do not have `__name__`, so they are not valid for `CallableFunction`.
 
 	- An instance of a class with a `__call__` method and without `__name__`.
-	- A `functools.partial` object.
+	- A `functools.partial` object without an added `__name__`.
 
 	Signature Checking
 	------------------
 	`CallableFunction` checks a signature the same way that `Callable` checks a signature. A type
 	checker reports an argument of the wrong type, reports a function with the wrong signature,
 	and infers the actual return type of a call, not `Any`. `CallableFunction[..., R]` accepts
-	any parameters. A function that returns `TypeIs[ast.Compare]` still narrows its argument in
-	ty and pyright.
+	any parameters.
 
 	You can assign a `CallableFunction` to a variable annotated with `Callable`.
 
@@ -123,7 +140,7 @@ class CallableFunction[**P, R](Protocol):
 	-------------------
 	`CallableFunction` declares `__name__`, `__qualname__`, and `__call__`, and nothing else. The
 	typeshed stubs for `functools.lru_cache` and `functools.wraps` declare the same two names,
-	with the comment "as with ``Callable``, we'll assume that these attributes exist" [4]. Every
+	with the comment "as with ``Callable``, we'll assume that these attributes exist" [1]. Every
 	`CallableFunction` also has `__module__` and `__doc__`, because every Python `object` has them.
 
 	`CallableFunction` deliberately omits the other attributes of `types.FunctionType`, such as
@@ -139,7 +156,7 @@ class CallableFunction[**P, R](Protocol):
 	`CallableFunction` declares `__name__` and `__qualname__` as read-only properties, not as
 	ordinary annotated attributes. A protocol attribute declared as `__name__: str` requires a
 	value whose `__name__` can be assigned. The `__name__` of a bound method and the `__name__` of
-	a `types.BuiltinFunctionType` cannot be assigned, so ty, pyright, and mypy would reject them.
+	a `types.BuiltinFunctionType` cannot be assigned, so neither value satisfies that protocol.
 	A read-only property accepts both read-only names and assignable names.
 
 	Python raises `TypeError` if a class body assigns a value other than a `str` to
@@ -148,17 +165,18 @@ class CallableFunction[**P, R](Protocol):
 
 	Differences From `Callable`
 	---------------------------
-	`CallableFunction` is a `typing.Protocol`, but each type checker has built-in rules for
-	`Callable`: the typeshed stub declares only `Callable: _SpecialForm` [5]. Each type checker
-	treats a protocol that has only `__call__` like `Callable`, so the two types agree in nearly
-	every situation. The known differences are below.
+	`CallableFunction` is a `typing.Protocol`, but type checkers have built-in rules for
+	`Callable`. The typeshed stub declares only `Callable: _SpecialForm` [2]. Therefore, a type
+	checker can treat the two types differently, as in the first two situations below. The third
+	difference is at runtime.
 
-	- mypy does not narrow an argument through a `CallableFunction` that returns `TypeIs[...]`.
-		mypy does narrow the argument through a `Callable` that returns `TypeIs[...]`.
-	- pyright treats the `ParamSpec` `P` as invariant when you assign one `CallableFunction` to
-		another `CallableFunction`. pyright rejects `CallableFunction[[object], int]` where the
-		annotation is `CallableFunction[[int], int]`, but pyright accepts the same assignment for
-		`Callable`. Assigning a function directly to a `CallableFunction` is not affected.
+	- A type checker might narrow an argument through a `Callable` that returns `TypeIs[...]`, but
+		not through a `CallableFunction` that returns `TypeIs[...]`.
+	- A type checker might treat the `ParamSpec` `P` as invariant when you assign one
+		`CallableFunction` to another `CallableFunction`. It might reject
+		`CallableFunction[[object], int]` where the annotation is `CallableFunction[[int], int]`,
+		but accept the same assignment for `Callable`. Assigning a function directly to a
+		`CallableFunction` is not affected.
 	- At runtime, `typing.get_args(Callable[[int], str])` returns `([int], str)`, but
 		`typing.get_args(CallableFunction[[int], str])` returns `((int,), str)`. The difference
 		affects only packages that read annotations at runtime, such as `pydantic` and `typer`.
@@ -167,7 +185,7 @@ class CallableFunction[**P, R](Protocol):
 	----------------
 	`isinstance(value, CallableFunction)` is `True` if `value` has `__name__` and `__call__`.
 	`isinstance(instance.method, CallableFunction)` is `False` for a bound method, however.
-	`typing.runtime_checkable` finds attributes with `inspect.getattr_static` [6], and a bound
+	`typing.runtime_checkable` finds attributes with `inspect.getattr_static` [3], and a bound
 	method supplies `__name__` only through dynamic attribute lookup. Do not use
 	`isinstance(value, CallableFunction)` to identify a bound method.
 
@@ -195,18 +213,11 @@ class CallableFunction[**P, R](Protocol):
 
 	References
 	----------
-	[1] ty documentation, "Why does ty say `Callable` has no attribute `__name__`?"
-		https://docs.astral.sh/ty/reference/typing-faq/
-	[2] astral-sh/ty issue 1495, "provide a good option for users who want callable types with all
-		`FunctionType` attributes"
-		https://github.com/astral-sh/ty/issues/1495
-	[3] python/mypy issue 14392, "Why is `Callable` assumed to be a user defined function?"
-		https://github.com/python/mypy/issues/14392
-	[4] typeshed, `stdlib/functools.pyi`
+	[1] typeshed, `stdlib/functools.pyi`
 		https://github.com/python/typeshed/blob/main/stdlib/functools.pyi
-	[5] typeshed, `stdlib/typing.pyi`
+	[2] typeshed, `stdlib/typing.pyi`
 		https://github.com/python/typeshed/blob/main/stdlib/typing.pyi
-	[6] Python documentation, `typing.runtime_checkable`
+	[3] Python documentation, `typing.runtime_checkable`
 		https://docs.python.org/3/library/typing.html#typing.runtime_checkable
 	"""
 

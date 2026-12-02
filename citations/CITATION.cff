@@ -1,31 +1,37 @@
-abstract: "hunterMakesPy is a modular Python toolkit for defensive programming, parameter
-  validation, file system operations, and data structure manipulation. It provides
-  utilities for safe error handling, flexible input validation, dynamic module and
-  attribute importing, and merging or transforming complex data structures. The package
-  emphasizes clear identifiers, robust type handling, and reusable components for
-  building reliable Python applications.\n"
+abstract: hunterMakesPy is a typed Python library of utilities for static type 
+  checking, parameter validation, and testing. Its type tools address gaps 
+  between the types that a static type checker assumes and the values that a 
+  program has at runtime. Other tools validate parameters, transform nested data
+  structures, generate and import Python source code, and find the name and 
+  directory of a package. The test assertions report the call that failed, its 
+  result, and the expected result.
 authors:
 - given-names: Hunter
   family-names: Hogan
   email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: e96a12ff6e6984ced0ac1d4ffbea11bb713fdb29
-date-released: '2026-12-01'
+date-released: '2026-12-02'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.11.0
-  description: The URL for hunterMakesPy 0.11.0.
+  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.11.1
+  description: The URL for hunterMakesPy 0.11.1.
 keywords:
-- input validation
-- module loading
+- ANSI color
+- code generation
+- dynamic import
+- NumPy
 - package settings
 - parameter validation
+- pytest
+- type checking
+- type hints
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterMakesPy
-repository-artifact: https://pypi.org/project/huntermakespy/0.11.0/
+repository-artifact: https://pypi.org/project/huntermakespy/0.11.1/
 repository-code: 
-  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.11.0
+  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.11.1
 title: hunterMakesPy
 url: https://github.com/hunterhogan/hunterMakesPy
-version: 0.11.0
+version: 0.11.1
