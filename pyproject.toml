@@ -9,9 +9,9 @@ license = "CC-BY-NC-4.0"
 authors = [{ name = "Hunter Hogan", email = "HunterHogan@pm.me" }]
 keywords = [
   "ANSI color",
+  "NumPy",
   "code generation",
   "dynamic import",
-  "NumPy",
   "package settings",
   "parameter validation",
   "pytest",

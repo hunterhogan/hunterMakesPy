@@ -10,7 +10,7 @@ authors:
   family-names: Hogan
   email: HunterHogan@pm.me
 cff-version: 1.2.0
-commit: e96a12ff6e6984ced0ac1d4ffbea11bb713fdb29
+commit: 2c5350faf8632a649e54b7fa222e9730aa7c4569
 date-released: '2026-12-02'
 identifiers:
 - type: url
@@ -18,9 +18,9 @@ identifiers:
   description: The URL for hunterMakesPy 0.11.1.
 keywords:
 - ANSI color
+- NumPy
 - code generation
 - dynamic import
-- NumPy
 - package settings
 - parameter validation
 - pytest
