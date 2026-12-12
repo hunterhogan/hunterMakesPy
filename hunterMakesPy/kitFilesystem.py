@@ -4,8 +4,8 @@
 
 You can use this module to import `identifier` values from logical module paths or Python files,
 create parent directories for output paths, append text to files, and write text or formatted Python
-source to files and text streams. The function `writePython` removes unused imports with `autoflake`
-and sorts imports with `isort` before the destination receives the final text.
+source to files and text streams. The function `writePython` removes unused imports, formats the
+source with `ruff`, and sorts imports with `isort` before the destination receives the final text.
 
 Contents
 --------
@@ -24,21 +24,24 @@ Functions
 		Write `this` to `pathFilename`.
 
 Variables
-	settings_autoflakeDEFAULT
-		Default settings dictionary for Python source cleanup.
 	settings_isortDEFAULT
-		Default settings dictionary for Python import sorting.
+		Settings dictionary for Python import sorting.
+	settings_ruffDEFAULT
+		Settings for `ruff format`.
 """
 from __future__ import annotations
 
-from autoflake import fix_code as autoflake_fix_code
 from io import IOBase, TextIOBase
 from isort import code as isort_code
 from pathlib import Path, PurePath
+from ruff import find_ruff_bin
 from typing import overload, TYPE_CHECKING
 import contextlib
 import importlib
 import importlib.util
+#=SIN= `subprocess`: Ruff has a command line but no Python API.
+# ruff: ignore[suspicious-subprocess-import]
+import subprocess
 
 if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
@@ -133,7 +136,7 @@ def importLogicalPath2Identifier(logicalPathModule: identifierDotAttribute, iden
 	return getattr(moduleImported, identifier)
 
 def importPathFilename2Identifier(pathFilename: PathLike[Any] | PurePath, identifier: str, moduleIdentifier: str | None = None) -> Any:
-	#ruff: ignore[docstring-extraneous-exception]
+	#ruff: ignore[extraneous-docstring-exception]
 	"""Import `identifier` from the Python file at `pathFilename`.
 
 	(AI generated docstring)
@@ -234,20 +237,6 @@ def makeDirectorySafely(pathFilename: Any) -> None:
 		with contextlib.suppress(OSError):
 			Path(pathFilename).parent.mkdir(parents=True, exist_ok=True)
 
-settings_autoflakeDEFAULT: dict[str, list[str] | bool] = {
-	'additional_imports': []
-	, 'expand_star_imports': True
-	, 'remove_all_unused_imports': True
-	, 'remove_duplicate_keys': False
-	, 'remove_unused_variables': False
-}
-"""Default settings dictionary for Python source cleanup.
-
-You can read this dictionary to see the keyword arguments that `writePython` passes to `autoflake`
-when `settings` has no `'autoflake'` key. Changes to this dictionary affect every later call to
-`writePython` in the same process that uses the default `autoflake` settings.
-"""
-
 settings_isortDEFAULT: dict[str, bool | int | str | list[str]] = {
 	"combine_as_imports": True
 	, "force_alphabetical_sort_within_sections": True
@@ -261,26 +250,42 @@ settings_isortDEFAULT: dict[str, bool | int | str | list[str]] = {
 	, "no_sections": True
 	, "use_parentheses": True
 }
-"""Default settings dictionary for Python import sorting.
+"""Settings dictionary for Python import sorting.
 
-You can read this dictionary to see the keyword arguments that `writePython` passes to `isort`
-when `settings` has no `'isort'` key. Changes to this dictionary affect every later call to
-`writePython` in the same process that uses the default `isort` settings.
+You can read this dictionary to see the keyword arguments that `writePython` passes to `isort`.
+Changes to this dictionary affect every later call to `writePython` in the same process.
 """
 
+settings_ruffDEFAULT: tuple[str, ...] = (
+	'--config=line-length = 140'
+	, '--config=format = {docstring-code-format = false, indent-style = "tab", line-ending = "lf", nested-string-quote-style = "preferred", quote-style = "single", skip-magic-trailing-comma = true}'
+)
+"""Settings for `ruff format`.
+
+(AI generated docstring)
+
+You can read this `tuple` to see the command-line arguments that `writePython` passes to `ruff format`.
+`docstring-code-format` is `false` because `ruff` would indent the examples in a tab-indented docstring
+with spaces.
+"""
+
+def _runRuff(pythonSource: str, *arguments: str) -> str:
+	return subprocess.run([find_ruff_bin(), *arguments, '--quiet', '-']
+		, check=True, input=pythonSource.encode(), stdout=subprocess.PIPE).stdout.decode()
+
 @overload
-def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, settings: dict[str, dict[str, Any]] | None = None) -> Path: ...
+def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, *, keepImportsUnused: bool = False) -> Path: ...
 @overload
-def writePython(pythonSource: str, pathFilename: TextIOBase, settings: dict[str, dict[str, Any]] | None = None) ->  TextIOBase: ...
-def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, settings: dict[str, dict[str, Any]] | None = None) -> Path | TextIOBase:
+def writePython(pythonSource: str, pathFilename: TextIOBase, *, keepImportsUnused: bool = False) -> TextIOBase: ...
+def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, *, keepImportsUnused: bool = False) -> Path | TextIOBase:
+	#ruff: ignore[extraneous-docstring-exception]
 	"""Format and write Python source code to a file or text stream.
 
 	(AI generated docstring)
 
-	You can use this function to normalize Python imports and then send the resulting source code to a
-	file path or open text stream. `autoflake` [1] removes unused imports, `isort` [2] sorts the
-	remaining imports, and `pathFilename` receives the formatted source code ending with exactly one
-	line feed: trailing line feeds are removed and one is added.
+	You can use this function to give generated Python source a consistent format. `ruff` removes unused imports and formats the source, `isort` sorts the imports, and
+	`pathFilename` receives source code with at most one blank line in a row and exactly one line feed
+	at the end.
 
 	Parameters
 	----------
@@ -288,21 +293,35 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 		The Python source code to format and write.
 	pathFilename : PathLike[Any] | PurePath | TextIOBase
 		The target destination. `pathFilename` can be a filesystem path or an open text stream.
-	settings : dict[str, dict[str, Any]] | None = None
-		Formatter configuration. The `'autoflake'` value replaces `settings_autoflakeDEFAULT`
-		entirely, and the `'isort'` value replaces `settings_isortDEFAULT` entirely; this function
-		does not merge a supplied value with the default dictionary. A missing key, `None`, and an
-		empty dictionary use the default settings for the corresponding formatter.
+	keepImportsUnused : bool = False
+		Whether to keep every import. Use `True` for a module that imports an object only so that
+		something else can find the object, such as a pytest fixture.
 
 	Returns
 	-------
 	destinationWritten : Path | TextIOBase
 		The file path, as a `Path`, or the text stream that received the formatted source code.
 
+	Raises
+	------
+	subprocess.CalledProcessError
+		Raised when `pythonSource` is not valid Python. `ruff` describes the error on the standard error
+		stream, and the destination does not change.
+
 	See Also
 	--------
+	`settings_isortDEFAULT`
+		Inspect the settings for sorting imports.
+	`settings_ruffDEFAULT`
+		Inspect the settings for `ruff format`.
 	`writeStringToHere`
 		Write text to the same destination types without Python-source formatting.
+
+	Imports That Remain
+	-------------------
+	An unused import remains in a file named `__init__.py`, in a Python keyword `try` statement that
+	handles `ImportError`, and in the form `import X as X` or `from package import X as X`, because other
+	code can depend on the import.
 
 	File Replacement
 	----------------
@@ -311,32 +330,29 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 
 	Examples
 	--------
-	The `astToolkit` package writes the source code of an `ast.Module` with optional formatter
-	settings.
+	The `astToolkit` package writes the source code of an `ast.Module`.
 
 		```python
 		from hunterMakesPy.kitFilesystem import writePython
 
 		pythonSource: str = ast.unparse(astModule)
-		writePython(pythonSource, pathFilename, settings)
+		writePython(pythonSource, pathFilename)
 		```
-
-	References
-	----------
-	[1] autoflake - keyword arguments of `fix_code`
-		https://github.com/PyCQA/autoflake
-	[2] isort - configuration options
-		https://pycqa.github.io/isort/docs/configuration/options.html
 	"""
-	if settings is None:
-		settings = {}
-# TODO The formatting system needs a complete rethink.
-	settings_autoflake: dict[str, Any] = settings.get('autoflake', settings_autoflakeDEFAULT)
-	pythonSource = autoflake_fix_code(pythonSource, **settings_autoflake)
+	pathFilenameRuff: Path = Path('textStream.py')
+	if not isinstance(pathFilename, TextIOBase):
+		pathFilenameRuff = Path(pathFilename)
+	rulesRuff: str = '--select=E303,F401'
+	if keepImportsUnused:
+		rulesRuff = '--select=E303'
 
-	settings_isort: dict[str, Any] = settings.get('isort', settings_isortDEFAULT)
-	pythonSource = isort_code(pythonSource, **settings_isort)
-	return writeStringToHere(pythonSource.rstrip('\n') + '\n', pathFilename)
+	pythonSource = _runRuff(pythonSource, 'format', *settings_ruffDEFAULT, f"--stdin-filename={pathFilenameRuff}")
+	# `E303` permits only one blank line in a row if the filename has the suffix `.pyi`.
+	pythonSource = _runRuff(pythonSource, 'check', '--isolated', '--preview', '--fix-only', rulesRuff
+		, f"--stdin-filename={pathFilenameRuff.with_suffix('.pyi')}")
+
+	settings_isort: dict[str, Any] = settings_isortDEFAULT
+	return writeStringToHere(isort_code(pythonSource.lstrip('\n'), **settings_isort), pathFilename)
 
 @overload
 def writeStringToHere(this: str, pathFilename: PathLike[Any] | PurePath) -> Path: ...
@@ -388,12 +404,10 @@ def writeStringToHere(this: str, pathFilename: PathLike[Any] | PurePath | TextIO
 		```
 	"""
 	if isinstance(pathFilename, TextIOBase):
-		#pyrefly: ignore[unnecessary-type-conversion] #=SIN= Insurance.
 		pathFilename.write(str(this))
 		pathFilename.flush()
 	else:
 		pathFilename = Path(pathFilename)
 		makeDirectorySafely(pathFilename)
-		#pyrefly: ignore[unnecessary-type-conversion] #=SIN= Insurance.
 		pathFilename.write_text(str(this), encoding='utf-8', newline='')
 	return pathFilename

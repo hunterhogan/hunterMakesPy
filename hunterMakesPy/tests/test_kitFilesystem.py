@@ -8,10 +8,10 @@ from hunterMakesPy.kitFilesystem import (
 	writeStringToHere)
 from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.pythonSource import (
-	sourceImportsUnsorted, sourceImportsUnused, sourceImportsUnusedThirdParty, sourceImportsUsed)
+	sourceImportsUnsorted, sourceImportsUnused, sourceImportsUnusedThirdParty, sourceImportsUsed, sourceLayoutLoose)
 from hunterMakesPy.tests.dataSamples.text import textASCIIPrimes, textEastAsianCities, textGreekCities
 from pathlib import PurePosixPath
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING
 import io
 import math
 import os
@@ -27,38 +27,28 @@ markParametrizeTexts: pytest.MarkDecorator = pytest.mark.parametrize('this', (
 	pytest.param(textGreekCities, id='textGreekCities'),
 ))
 
-markParametrizeWritePython: pytest.MarkDecorator = pytest.mark.parametrize('pythonSource, settings, expected', (
-	pytest.param(sourceImportsUnused, None, '\nfibonacci = 13\n', id='sourceImportsUnused-None'),
-	pytest.param(sourceImportsUnused, {}, '\nfibonacci = 13\n', id='sourceImportsUnused-settingsEmpty'),
-	pytest.param(sourceImportsUnused, (settingsAutoflakeKeepImports := {'autoflake': {'remove_all_unused_imports': False}}), '\nfibonacci = 13\n', id='sourceImportsUnused-settingsAutoflakeKeepImports'),
-	pytest.param(sourceImportsUnused, (settingsIsortDefaultProfile := {'isort': dict[str, Any]()}), '\nfibonacci = 13\n', id='sourceImportsUnused-settingsIsortDefaultProfile'),
-	pytest.param(sourceImportsUnused, (settingsFormatters := settingsAutoflakeKeepImports | settingsIsortDefaultProfile), '\nfibonacci = 13\n', id='sourceImportsUnused-settingsFormatters'),
-	pytest.param(sourceImportsUsed, None, sourceImportsUsed, id='sourceImportsUsed-None'),
-	pytest.param(sourceImportsUsed, {}, sourceImportsUsed, id='sourceImportsUsed-settingsEmpty'),
-	pytest.param(sourceImportsUsed, settingsAutoflakeKeepImports, sourceImportsUsed, id='sourceImportsUsed-settingsAutoflakeKeepImports'),
-	pytest.param(sourceImportsUsed, settingsIsortDefaultProfile, sourceImportsUsed, id='sourceImportsUsed-settingsIsortDefaultProfile'),
-	pytest.param(sourceImportsUsed, settingsFormatters, sourceImportsUsed, id='sourceImportsUsed-settingsFormatters'),
-	pytest.param(sourceImportsUnusedThirdParty, None, '\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-None'),
-	pytest.param(sourceImportsUnusedThirdParty, {}, '\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-settingsEmpty'),
-	pytest.param(sourceImportsUnusedThirdParty, settingsAutoflakeKeepImports, 'import numpy\n\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-settingsAutoflakeKeepImports'),
-	pytest.param(sourceImportsUnusedThirdParty, settingsIsortDefaultProfile, '\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-settingsIsortDefaultProfile'),
-	pytest.param(sourceImportsUnusedThirdParty, settingsFormatters, 'import numpy\n\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-settingsFormatters'),
-	pytest.param(sourceImportsUnsorted, None, (sourceIsortProject := (
+markParametrizeWritePython: pytest.MarkDecorator = pytest.mark.parametrize('pythonSource, keepImportsUnused, expected', (
+	pytest.param(sourceImportsUnused, False, 'fibonacci = 13\n', id='sourceImportsUnused-False'),
+	pytest.param(sourceImportsUnused, True, 'import math\nimport os\nimport sys\n\nfibonacci = 13\n', id='sourceImportsUnused-True'),
+	pytest.param(sourceImportsUsed, False, sourceImportsUsed, id='sourceImportsUsed-False'),
+	pytest.param(sourceImportsUsed, True, sourceImportsUsed, id='sourceImportsUsed-True'),
+	pytest.param(sourceImportsUnusedThirdParty, False, 'fibonacci = 21\n', id='sourceImportsUnusedThirdParty-False'),
+	pytest.param(sourceImportsUnusedThirdParty, True, 'import math\nimport numpy\n\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-True'),
+	pytest.param(sourceImportsUnsorted, False, (sourceImportsSorted := (
 		"from pathlib import PurePosixPath\nimport collections\nimport math\n\n"
 		"primes = collections.Counter([2, 3, 3, 5])\nnorth = PurePosixPath('north')\ntau = math.tau\n"
-	)), id='sourceImportsUnsorted-None'),
-	pytest.param(sourceImportsUnsorted, {}, sourceIsortProject, id='sourceImportsUnsorted-settingsEmpty'),
-	pytest.param(sourceImportsUnsorted, settingsAutoflakeKeepImports, sourceIsortProject, id='sourceImportsUnsorted-settingsAutoflakeKeepImports'),
-	pytest.param(sourceImportsUnsorted, settingsIsortDefaultProfile, (sourceIsortDefault := (
-		"import collections\nimport math\nfrom pathlib import PurePosixPath\n\n"
-		"primes = collections.Counter([2, 3, 3, 5])\nnorth = PurePosixPath('north')\ntau = math.tau\n"
-	)), id='sourceImportsUnsorted-settingsIsortDefaultProfile'),
-	pytest.param(sourceImportsUnsorted, settingsFormatters, sourceIsortDefault, id='sourceImportsUnsorted-settingsFormatters'),
+	)), id='sourceImportsUnsorted-False'),
+	pytest.param(sourceImportsUnsorted, True, sourceImportsSorted, id='sourceImportsUnsorted-True'),
+	pytest.param(sourceLayoutLoose, False, (sourceLayoutTight := (
+		"north = \"\"\"N\n\n\n\n# ==== E\n\"\"\"\n\n"
+		"def south():\n\t\"\"\"S.\n\n\tExamples\n\t\t```python\n\t\teast(1\n\t\t\t, 2)\n\t\t```\n\t\"\"\"\n\treturn 'S'\n\n"
+		"indices = [10]\n"
+	)), id='sourceLayoutLoose-False'),
+	pytest.param(sourceLayoutLoose, True, sourceLayoutTight, id='sourceLayoutLoose-True'),
 ))
-"""Reference: the docstring of `writePython`, and the documentation of autoflake and isort.
+"""Reference: the docstring of `writePython`, and the documentation of Ruff and isort.
 
-autoflake removes an unused standard-library import even when `remove_all_unused_imports` is `False`. Each formatter reads
-only its own settings, and `writePython` ends the formatted source with exactly one line feed.
+(AI generated docstring)
 """
 
 @markParametrizeTexts
@@ -143,16 +133,16 @@ def test_makeDirectorySafelyStream(pathFilename: io.BytesIO | io.StringIO, expec
 	assertEqualTo(pathFilename.getvalue(), expected, makeDirectorySafely.__name__, pathFilename)
 
 @markParametrizeWritePython
-def test_writePython(tmp_path: Path, pythonSource: str, settings: dict[str, dict[str, Any]] | None, expected: str) -> None:
+def test_writePython(tmp_path: Path, pythonSource: str, keepImportsUnused: bool, expected: str) -> None:
 	pathFilename: Path = tmp_path / 'north' / 'moduleWritten.py'
-	assertEqualTo(writePython(pythonSource, pathFilename, settings), pathFilename, writePython.__name__, pythonSource, pathFilename, settings)
-	assertEqualTo(pathFilename.read_bytes(), expected.encode('utf-8'), writePython.__name__, pythonSource, pathFilename, settings)
+	assertEqualTo(writePython(pythonSource, pathFilename, keepImportsUnused=keepImportsUnused), pathFilename, writePython.__name__, pythonSource, pathFilename, keepImportsUnused)
+	assertEqualTo(pathFilename.read_bytes(), expected.encode('utf-8'), writePython.__name__, pythonSource, pathFilename, keepImportsUnused)
 
 @markParametrizeWritePython
-def test_writePythonStream(pythonSource: str, settings: dict[str, dict[str, Any]] | None, expected: str) -> None:
+def test_writePythonStream(pythonSource: str, keepImportsUnused: bool, expected: str) -> None:
 	streamText: io.StringIO = io.StringIO()
-	assert writePython(pythonSource, streamText, settings) is streamText, f'{writePython.__name__} did not return the stream it received.'
-	assertEqualTo(streamText.getvalue(), expected, writePython.__name__, pythonSource, streamText, settings)
+	assert writePython(pythonSource, streamText, keepImportsUnused=keepImportsUnused) is streamText, f'{writePython.__name__} did not return the stream it received.'
+	assertEqualTo(streamText.getvalue(), expected, writePython.__name__, pythonSource, streamText, keepImportsUnused)
 
 @markParametrizeTexts
 def test_writeStringToHere(tmp_path: Path, this: str) -> None:

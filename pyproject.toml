@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "hunterMakesPy"
-version = "0.11.1"
+version = "0.12.0"
 description = "Easy Python functions making making functional Python functions easier."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -32,7 +32,7 @@ classifiers = [
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
-dependencies = ["autoflake>=2.3", "isort>=6.0", "numpy>=2.0"]
+dependencies = ["isort>=6.0", "numpy>=2.0", "ruff>=0.17.7"]
 
 [project.urls]
 Documentation = "https://context7.com/hunterhogan/huntermakespy"
@@ -259,10 +259,6 @@ skip-magic-trailing-comma = true
 [tool.setuptools]
 package-data = { "*" = ["py.typed"] }
 packages = ["hunterMakesPy", "hunterMakesPy.tests", "hunterMakesPy.tests.dataSamples"]
-
-# To fill `typings/` with these stubs, run this in this folder: uv run https://raw.githubusercontent.com/hunterhogan/stubFileNotFound/main/stubFileNotFound/installStubs.py
-[tool.stubFileNotFound]
-stubs = ["autoflake"]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.tombi.format.rules]

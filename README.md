@@ -15,7 +15,7 @@ Typed Python tools that make your type checker more useful, validate parameters,
 - **Package settings:** find the name and directory of your package.
 - **Readable code and output:** give a reason for each `1` and `-1`, and color text in the terminal.
 
-The dependencies are autoflake, isort, and NumPy.
+The dependencies are isort, NumPy, and Ruff.
 
 ## Make your type checker more useful
 
@@ -169,7 +169,7 @@ autoDecodingRLE(numpy.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9, 13, 13, 13, 
 
 ## Write Python files and import from them
 
-If your code generates Python, use `writePython` to remove unused imports, sort the other imports, and write the file. `importPathFilename2Identifier` runs a Python file and returns one object from it. The file doesn't need to be in a package.
+If your code generates Python, use `writePython` to remove unused imports, format the source with Ruff, sort the imports, and write the file. `importPathFilename2Identifier` runs a Python file and returns one object from it. The file doesn't need to be in a package.
 
 ```python
 from hunterMakesPy.kitFilesystem import importPathFilename2Identifier, writePython
