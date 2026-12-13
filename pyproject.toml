@@ -42,8 +42,8 @@ Issues = "https://github.com/hunterhogan/hunterMakesPy/issues"
 Repository = "https://github.com/hunterhogan/hunterMakesPy"
 
 [dependency-groups]
-development = ["pytest-cov", { include-group = "testing" }]
-testing = ["hypothesis", "pytest>=9.0", "pytest-xdist"]
+development = ["pytest-cov>=4.1.0", { include-group = "testing" }]
+testing = ["hypothesis>=6.87.1", "pytest>=9.0", "pytest-xdist>=3.3.1"]
 
 [build-system]
 requires = ["setuptools>=77.0.1"]
