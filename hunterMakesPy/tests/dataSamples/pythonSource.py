@@ -12,3 +12,7 @@ sourceLayoutLoose: str = (
 	'north = """N\n\n\n\n# ==== E\n"""\n\n\n'
 	'def south():\n    """S.\n\n\tExamples\n\t\t```python\n\t\teast(1\n\t\t\t, 2)\n\t\t```\n\t"""\n    return "S"   \n\n\n\nindices = [10]'
 )
+sourceParametersTight: str = 'def south(east: int=13, north: int =17, west: int= 19, up=23) -> int:\n\treturn east\n'
+sourceParametersTightFormatSkip: str = (
+	'def south(east: int=13, north: int =17, west: int= 19, up=23) -> int:  # fmt: skip\n\treturn east\n'
+)

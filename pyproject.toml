@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "hunterMakesPy"
-version = "0.12.0"
+version = "0.12.1"
 description = "Easy Python functions making making functional Python functions easier."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -248,7 +248,6 @@ convention = "numpy"
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.ruff.format]
-docstring-code-format = true
 indent-style = "tab"
 line-ending = "lf"
 nested-string-quote-style = "preferred"

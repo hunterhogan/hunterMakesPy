@@ -31,6 +31,7 @@ Variables
 """
 from __future__ import annotations
 
+from hunterMakesPy.kitFilesystemAnnex import settings_isortDEFAULT, settings_ruffDEFAULT
 from io import IOBase, TextIOBase
 from isort import code as isort_code
 from pathlib import Path, PurePath
@@ -237,48 +238,19 @@ def makeDirectorySafely(pathFilename: Any) -> None:
 		with contextlib.suppress(OSError):
 			Path(pathFilename).parent.mkdir(parents=True, exist_ok=True)
 
-settings_isortDEFAULT: dict[str, bool | int | str | list[str]] = {
-	"combine_as_imports": True
-	, "force_alphabetical_sort_within_sections": True
-	, "from_first": True
-	, "honor_noqa": True
-	, "indent": "\t"
-	, "line_length": 140
-	, "lines_after_imports": 1
-	, "lines_between_types": 0
-	, "multi_line_output": 4
-	, "no_sections": True
-	, "use_parentheses": True
-}
-"""Settings dictionary for Python import sorting.
-
-You can read this dictionary to see the keyword arguments that `writePython` passes to `isort`.
-Changes to this dictionary affect every later call to `writePython` in the same process.
-"""
-
-settings_ruffDEFAULT: tuple[str, ...] = (
-	'--config=line-length = 140'
-	, '--config=format = {docstring-code-format = false, indent-style = "tab", line-ending = "lf", nested-string-quote-style = "preferred", quote-style = "single", skip-magic-trailing-comma = true}'
-)
-"""Settings for `ruff format`.
-
-(AI generated docstring)
-
-You can read this `tuple` to see the command-line arguments that `writePython` passes to `ruff format`.
-`docstring-code-format` is `false` because `ruff` would indent the examples in a tab-indented docstring
-with spaces.
-"""
-
 def _runRuff(pythonSource: str, *arguments: str) -> str:
+	# TODO call this: .venv\Lib\site-packages\ruff\__main__.py If they use subprocess, that's on them. If
+	# they change the system, we get the benefits. Don't reinvent the wheel. Use the official way of
+	# doing things.
 	return subprocess.run([find_ruff_bin(), *arguments, '--quiet', '-']
 		, check=True, input=pythonSource.encode(), stdout=subprocess.PIPE).stdout.decode()
 
+# I was wrong. Use `Unpack[Parameters_writePython]`; closed=True.
 @overload
 def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, *, keepImportsUnused: bool = False) -> Path: ...
 @overload
 def writePython(pythonSource: str, pathFilename: TextIOBase, *, keepImportsUnused: bool = False) -> TextIOBase: ...
 def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, *, keepImportsUnused: bool = False) -> Path | TextIOBase:
-	#ruff: ignore[extraneous-docstring-exception]
 	"""Format and write Python source code to a file or text stream.
 
 	(AI generated docstring)
@@ -301,12 +273,6 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 	-------
 	destinationWritten : Path | TextIOBase
 		The file path, as a `Path`, or the text stream that received the formatted source code.
-
-	Raises
-	------
-	subprocess.CalledProcessError
-		Raised when `pythonSource` is not valid Python. `ruff` describes the error on the standard error
-		stream, and the destination does not change.
 
 	See Also
 	--------
@@ -342,9 +308,14 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 	pathFilenameRuff: Path = Path('textStream.py')
 	if not isinstance(pathFilename, TextIOBase):
 		pathFilenameRuff = Path(pathFilename)
-	rulesRuff: str = '--select=E303,F401'
-	if keepImportsUnused:
-		rulesRuff = '--select=E303'
+
+	# ruff check --preview --select missing-whitespace-around-parameter-equals
+	# use preview
+	# use the names, not the numbers
+	# Storing these settings in the function == hardcoded settings.
+	rulesRuff: str = '--select=E303,missing-whitespace-around-parameter-equals'
+	if not keepImportsUnused:  # TODO this is backwards, in two ways. `removeImportsUnused`. `rulesRuff = '--select=E303'` append rule if `True`.
+		rulesRuff += ',F401'
 
 	pythonSource = _runRuff(pythonSource, 'format', *settings_ruffDEFAULT, f"--stdin-filename={pathFilenameRuff}")
 	# `E303` permits only one blank line in a row if the filename has the suffix `.pyi`.

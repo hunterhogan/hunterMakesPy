@@ -4,11 +4,12 @@ from __future__ import annotations
 from collections import Counter
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.kitFilesystem import (
-	appendStringToHere, importLogicalPath2Identifier, importPathFilename2Identifier, makeDirectorySafely, settings_isortDEFAULT, writePython,
-	writeStringToHere)
+	appendStringToHere, importLogicalPath2Identifier, importPathFilename2Identifier, makeDirectorySafely, writePython, writeStringToHere)
+from hunterMakesPy.kitFilesystemAnnex import settings_isortDEFAULT
 from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.pythonSource import (
-	sourceImportsUnsorted, sourceImportsUnused, sourceImportsUnusedThirdParty, sourceImportsUsed, sourceLayoutLoose)
+	sourceImportsUnsorted, sourceImportsUnused, sourceImportsUnusedThirdParty, sourceImportsUsed, sourceLayoutLoose, sourceParametersTight,
+	sourceParametersTightFormatSkip)
 from hunterMakesPy.tests.dataSamples.text import textASCIIPrimes, textEastAsianCities, textGreekCities
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
@@ -29,13 +30,17 @@ markParametrizeTexts: pytest.MarkDecorator = pytest.mark.parametrize('this', (
 
 markParametrizeWritePython: pytest.MarkDecorator = pytest.mark.parametrize('pythonSource, keepImportsUnused, expected', (
 	pytest.param(sourceImportsUnused, False, 'fibonacci = 13\n', id='sourceImportsUnused-False'),
-	pytest.param(sourceImportsUnused, True, 'import math\nimport os\nimport sys\n\nfibonacci = 13\n', id='sourceImportsUnused-True'),
-	pytest.param(sourceImportsUsed, False, sourceImportsUsed, id='sourceImportsUsed-False'),
-	pytest.param(sourceImportsUsed, True, sourceImportsUsed, id='sourceImportsUsed-True'),
+	pytest.param(sourceImportsUnused, True
+		, 'from __future__ import annotations\n\nimport math\nimport os\nimport sys\n\nfibonacci = 13\n', id='sourceImportsUnused-True'),
+	pytest.param(sourceImportsUsed, False, (sourceImportsUsedFuture := (
+		'from __future__ import annotations\n\nimport math\n\nprimeGCD = math.gcd(221, 323)\n'
+	)), id='sourceImportsUsed-False'),
+	pytest.param(sourceImportsUsed, True, sourceImportsUsedFuture, id='sourceImportsUsed-True'),
 	pytest.param(sourceImportsUnusedThirdParty, False, 'fibonacci = 21\n', id='sourceImportsUnusedThirdParty-False'),
-	pytest.param(sourceImportsUnusedThirdParty, True, 'import math\nimport numpy\n\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-True'),
+	pytest.param(sourceImportsUnusedThirdParty, True
+		, 'from __future__ import annotations\n\nimport math\nimport numpy\n\nfibonacci = 21\n', id='sourceImportsUnusedThirdParty-True'),
 	pytest.param(sourceImportsUnsorted, False, (sourceImportsSorted := (
-		"from pathlib import PurePosixPath\nimport collections\nimport math\n\n"
+		"from __future__ import annotations\n\nfrom pathlib import PurePosixPath\nimport collections\nimport math\n\n"
 		"primes = collections.Counter([2, 3, 3, 5])\nnorth = PurePosixPath('north')\ntau = math.tau\n"
 	)), id='sourceImportsUnsorted-False'),
 	pytest.param(sourceImportsUnsorted, True, sourceImportsSorted, id='sourceImportsUnsorted-True'),
@@ -45,10 +50,22 @@ markParametrizeWritePython: pytest.MarkDecorator = pytest.mark.parametrize('pyth
 		"indices = [10]\n"
 	)), id='sourceLayoutLoose-False'),
 	pytest.param(sourceLayoutLoose, True, sourceLayoutTight, id='sourceLayoutLoose-True'),
+	pytest.param(sourceParametersTight, False, (sourceParametersSpaced := (
+		'def south(east: int = 13, north: int = 17, west: int = 19, up=23) -> int:\n\treturn east\n'
+	)), id='sourceParametersTight-False'),
+	pytest.param(sourceParametersTight, True, sourceParametersSpaced, id='sourceParametersTight-True'),
+	pytest.param(sourceParametersTightFormatSkip, False, (sourceParametersSpacedFormatSkip := (
+		'def south(east: int = 13, north: int = 17, west: int = 19, up=23) -> int:  # fmt: skip\n\treturn east\n'
+	)), id='sourceParametersTightFormatSkip-False'),
+	pytest.param(sourceParametersTightFormatSkip, True, sourceParametersSpacedFormatSkip, id='sourceParametersTightFormatSkip-True'),
 ))
 """Reference: the docstring of `writePython`, and the documentation of Ruff and isort.
 
 (AI generated docstring)
+
+isort adds the `__future__` import only to source that still has an import (`append_only`).
+`ruff format` also spaces the parameters in `sourceParametersTight`, so only
+`sourceParametersTightFormatSkip` requires the rule `missing-whitespace-around-parameter-equals`.
 """
 
 @markParametrizeTexts
