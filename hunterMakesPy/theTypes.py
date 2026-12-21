@@ -202,7 +202,7 @@ class CallableFunction[**P, R](Protocol):
 			assertEqualTo(function(totalDimensions), expected, function.__name__, totalDimensions)
 		```
 
-	From `mapFolding.leafDomains`, a variable holds a built-in function from `operator`.
+	A variable holds a built-in function from `operator`.
 
 		```python
 		from hunterMakesPy import CallableFunction
