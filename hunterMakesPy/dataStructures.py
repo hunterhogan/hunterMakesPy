@@ -277,7 +277,7 @@ def stringItUp(*scrapPile: Any) -> list[str]:
 		elif isinstance(KitKat, (list, tuple, set, frozenset, range)):
 			for kit in KitKat:
 				drill(kit)
-		elif hasattr(KitKat, '__iter__'):
+		elif hasattr(KitKat, '__iter__') and getattr(KitKat, 'ndim', None) != 0:
 			for kat in KitKat:
 				drill(kat)
 		else:
