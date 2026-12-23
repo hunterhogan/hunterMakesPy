@@ -218,7 +218,8 @@ You can use `- inclusive` to signal explicit exclusion of a boundary:
 >>> for pile in filter(filterPredicate, range(0, pile_k - inclusive)):
 ...     processPile(pile)
 
-In this example, `pile_k - inclusive` explicitly excludes the pile at index `pile_k` from the range.
+In this example, `range` already excludes the pile at index `pile_k`, and `pile_k - inclusive` also
+excludes the pile at index `pile_k - 1`.
 Filters or predicates that accept inclusive upper bounds (such as `between`-style functions) may
 require subtracting `inclusive` to express exclusive boundaries.
 

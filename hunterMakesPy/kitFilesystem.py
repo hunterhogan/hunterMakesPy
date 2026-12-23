@@ -168,7 +168,7 @@ def importPathFilename2Identifier(pathFilename: PathLike[Any] | PurePath, identi
 		Raised when Python cannot create a module loader for `pathFilename`, such as when the filename
 		suffix is not a Python source suffix like `.py`.
 	FileNotFoundError
-		Raised when the loader cannot read `pathFilename`.
+		Raised when `pathFilename` does not exist.
 	AttributeError
 		Raised when the loaded module does not define `identifier`.
 
@@ -265,13 +265,15 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, **set
 @overload
 def writePython(pythonSource: str, pathFilename: TextIOBase, **settings: Unpack[Parameters_writePython]) -> TextIOBase: ...
 def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, **settings: Unpack[Parameters_writePython]) -> Path | TextIOBase:
+	#ruff: ignore[extraneous-docstring-exception]
 	"""Format and write Python source code to a file or text stream.
 
 	(AI generated docstring)
 
-	You can use this function to give generated Python source a consistent format. `ruff` removes unused imports and formats the source, `isort` sorts the imports, and
-	`pathFilename` receives source code with at most one blank line in a row and exactly one line feed
-	at the end.
+	You can use this function to give generated Python source a consistent format. `ruff` removes
+	unused imports and formats the source, `isort` sorts the imports, and `pathFilename` receives the
+	result, which has exactly one line feed at the end. With the default settings, the result also has
+	at most one blank line in a row.
 
 	Parameters
 	----------
@@ -289,6 +291,16 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 	destinationWritten : Path | TextIOBase
 		The file path, as a `Path`, or the text stream that received the formatted source code.
 
+	Raises
+	------
+	subprocess.CalledProcessError
+		If `ruff` cannot parse `pythonSource`, or if `ruff` rejects an argument in `settings_ruff` or
+		`settings_ruffCheck`. The destination does not change, because this function raises the
+		exception before it writes.
+	isort.exceptions.UnsupportedSettings
+		If `settings_isort` has a key that `isort` does not recognize. The destination does not
+		change.
+
 	See Also
 	--------
 	`Parameters_writePython`
@@ -304,9 +316,10 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 
 	The Format of Another Package
 	-----------------------------
-	Ruff looks for a `pyproject.toml` that has Ruff settings in the directory of `pathFilename` and in
-	each directory above it. A command-line argument overrides the file, so empty settings give the
-	source the format of the package that receives it.
+	Ruff looks for a `ruff.toml`, a `.ruff.toml`, or a `pyproject.toml` that has Ruff settings in the
+	directory of `pathFilename` and in each directory above it. If `pathFilename` is a text stream,
+	Ruff starts in the current working directory. A command-line argument overrides the file, so empty
+	settings give the source the format of the package that receives it.
 
 	Imports That Remain
 	-------------------
