@@ -56,9 +56,11 @@ def _getPathPackage(identifierPackage: str) -> Path:
 	directory.
 	"""
 	pathPackage: Path = Path.cwd()
-	with contextlib.suppress(ModuleNotFoundError):
+	with contextlib.suppress(ModuleNotFoundError, ValueError):
 		moduleSpecification: ModuleSpec | None = find_spec(identifierPackage)
-		if moduleSpecification and truth(moduleSpecification.origin):
+		if moduleSpecification and bool(moduleSpecification.submodule_search_locations):
+			pathPackage = Path(moduleSpecification.submodule_search_locations[0])
+		elif moduleSpecification and moduleSpecification.has_location and truth(moduleSpecification.origin):
 			pathFilename: Path = Path(moduleSpecification.origin)  # ty: ignore[invalid-argument-type] https://github.com/astral-sh/ty/issues/5139
 			if pathFilename.is_file():
 				pathPackage = pathFilename.parent
@@ -146,7 +148,7 @@ class PackageSettings:
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Initialize computed fields after dataclass initialization."""
 		self.identifierPackage = self.identifierPackage or _getIdentifierPackage(identifierPackageFALLBACK)
-		if self.pathPackage == Path() and self.identifierPackage:
+		if self.pathPackage == Path():
 			self.pathPackage = _getPathPackage(self.identifierPackage)
 		self.fileExtension = self.fileExtension or _getFileExtension(self.identifierPackage)
 

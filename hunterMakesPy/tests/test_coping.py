@@ -48,7 +48,7 @@ def test_getPathPackage(identifierPackage: str) -> None:
 	pytest.param('hunterMakesPy.noSuchModule', id='hunterMakesPyNoSuchModule'),
 	'noSuchPackage13',
 	pytest.param('noSuchParent.child', id='noSuchParentChild'),
-	pytest.param('sys', id='sysBuiltin', marks=pytest.mark.xfail(strict=True, reason="`_getPathPackage` makes a path from any `origin`, and the `origin` of a built-in module is the word 'built-in'.")),
+	pytest.param('sys', id='sysBuiltin'),
 ))
 @pytest.mark.parametrize('pathWorkingDirectory', [None], indirect=True, ids=['pyprojectAbsent'])
 def test_getPathPackageWorkingDirectory(pathWorkingDirectory: Path, identifierPackage: str) -> None:
@@ -58,7 +58,6 @@ def test_getPathPackageWorkingDirectory(pathWorkingDirectory: Path, identifierPa
 	"""
 	assertEqualTo(_getPathPackage(identifierPackage), pathWorkingDirectory, _getPathPackage.__name__, identifierPackage)
 
-@pytest.mark.xfail(strict=True, reason='`_getPathPackage` reads only `origin`, which is `None` for a namespace package.')
 def test_getPathPackageNamespace(pathPackageNamespace: Path) -> None:
 	assertEqualTo(_getPathPackage(pathPackageNamespace.name), pathPackageNamespace, _getPathPackage.__name__, pathPackageNamespace.name)
 
@@ -152,7 +151,6 @@ def test_PackageSettingsOneExplicit(pathWorkingDirectory: Path, identifierPackag
 		, expected, PackageSettings.__name__, identifierPackageFALLBACK, pathWorkingDirectory=pathWorkingDirectory, **settings
 	)
 
-@pytest.mark.xfail(strict=True, reason='`PackageSettings` leaves `pathPackage` as the relative `Path()` if it has no `identifierPackage`.')
 @pytest.mark.parametrize('pathWorkingDirectory', [None], indirect=True, ids=['pyprojectAbsent'])
 def test_PackageSettingsIdentifierAbsent(pathWorkingDirectory: Path) -> None:
 	assertEqualTo(PackageSettings().pathPackage, pathWorkingDirectory, PackageSettings.__name__)
