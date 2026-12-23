@@ -23,6 +23,7 @@ Functions
 from __future__ import annotations
 
 from fractions import Fraction
+from math import inf
 from typing import TYPE_CHECKING
 import multiprocessing
 import sys
@@ -110,13 +111,13 @@ def defineConcurrencyLimit(*, limit: ConcurrencyLimit, cpuTotal: int = multiproc
 				raise ValueError(message) from ERRORmessage
 		else:
 			limit = limitFromString
-	if isinstance(limit, float) and 1 <= abs(limit):
+	if isinstance(limit, float) and 1 <= abs(limit) < inf:
 		limit = round(limit)
 
 	concurrencyLimit: int = cpuTotal
-	if (limit is None) or (limit is False) or (limit == 0):
+	if (limit is None) or (limit is False) or (limit in {0, inf}):
 		pass
-	elif limit is True:
+	elif (limit is True) or (limit == -inf):
 		concurrencyLimit = 1
 	elif 1 <= limit:
 		concurrencyLimit = int(limit)
@@ -126,6 +127,8 @@ def defineConcurrencyLimit(*, limit: ConcurrencyLimit, cpuTotal: int = multiproc
 		concurrencyLimit = (cpuTotal - abs(round(limit * cpuTotal)))
 	elif limit <= -1:
 		concurrencyLimit = cpuTotal - abs(int(limit))
+	else:
+		concurrencyLimit = 1
 
 	#https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.ProcessPoolExecutor
 	if sys.platform == "win32":
