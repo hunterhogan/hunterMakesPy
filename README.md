@@ -15,7 +15,7 @@ Typed Python tools that make your type checker more useful, validate parameters,
 - **Package settings:** find the name and directory of your package.
 - **Readable code and output:** give a reason for each `1` and `-1`, and color text in the terminal.
 
-The dependencies are isort, NumPy, and Ruff.
+The dependencies are isort, NumPy, Ruff, and typing_extensions.
 
 ## Make your type checker more useful
 

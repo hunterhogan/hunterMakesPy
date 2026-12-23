@@ -33,7 +33,7 @@ classifiers = [
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
-dependencies = ["isort>=6.0", "numpy>=2.0", "ruff>=0.17.7"]
+dependencies = ["isort>=6.0", "numpy>=2.0", "ruff>=0.17.7", "typing_extensions>=4.16.0"]
 
 [project.urls]
 Documentation = "https://context7.com/hunterhogan/huntermakespy"

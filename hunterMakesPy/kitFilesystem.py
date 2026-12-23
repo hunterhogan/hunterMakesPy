@@ -26,6 +26,8 @@ Functions
 Variables
 	settings_isortDEFAULT
 		Settings dictionary for Python import sorting.
+	settings_ruffCheckDEFAULT
+		Settings for `ruff check`, which fixes imports and blank lines.
 	settings_ruffDEFAULT
 		Settings for `ruff format`.
 """
@@ -45,11 +47,11 @@ import importlib.util
 import subprocess
 
 if TYPE_CHECKING:
-	from hunterMakesPy import identifierDotAttribute
+	from hunterMakesPy import identifierDotAttribute, Parameters_writePython
 	from importlib.machinery import ModuleSpec
 	from os import PathLike
 	from types import ModuleType
-	from typing import Any
+	from typing import Any, Unpack
 
 def appendStringToHere(this: str, pathFilename: PathLike[Any] | PurePath) -> Path:
 	"""Append `this` to the UTF-8 file at `pathFilename`.
@@ -245,12 +247,24 @@ def _runRuff(pythonSource: str, *arguments: str) -> str:
 	return subprocess.run([find_ruff_bin(), *arguments, '--quiet', '-']
 		, check=True, input=pythonSource.encode(), stdout=subprocess.PIPE).stdout.decode()
 
-# I was wrong. Use `Unpack[Parameters_writePython]`; closed=True.
+settings_ruffCheckDEFAULT: tuple[str, ...] = (
+	'--isolated',
+	'--preview',
+	'--extension=py:pyi',
+	'--select=missing-whitespace-around-parameter-equals,too-many-blank-lines',
+)
+"""Settings for `ruff check` in `writePython`.
+
+(AI generated docstring)
+
+`too-many-blank-lines` permits only one blank line in a row if Ruff reads the source as a stub file, so `--extension` tells Ruff to do that.
+"""
+
 @overload
-def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, *, keepImportsUnused: bool = False) -> Path: ...
+def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath, **settings: Unpack[Parameters_writePython]) -> Path: ...
 @overload
-def writePython(pythonSource: str, pathFilename: TextIOBase, *, keepImportsUnused: bool = False) -> TextIOBase: ...
-def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, *, keepImportsUnused: bool = False) -> Path | TextIOBase:
+def writePython(pythonSource: str, pathFilename: TextIOBase, **settings: Unpack[Parameters_writePython]) -> TextIOBase: ...
+def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | TextIOBase, **settings: Unpack[Parameters_writePython]) -> Path | TextIOBase:
 	"""Format and write Python source code to a file or text stream.
 
 	(AI generated docstring)
@@ -265,9 +279,10 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 		The Python source code to format and write.
 	pathFilename : PathLike[Any] | PurePath | TextIOBase
 		The target destination. `pathFilename` can be a filesystem path or an open text stream.
-	keepImportsUnused : bool = False
-		Whether to keep every import. Use `True` for a module that imports an object only so that
-		something else can find the object, such as a pytest fixture.
+	**settings : Unpack[Parameters_writePython]
+		Optional keyword arguments. `keepImportsUnused` keeps every import, and the others replace the
+		settings of one tool each. Without them, the source gets the format that
+		the settings listed in "See Also" describe.
 
 	Returns
 	-------
@@ -276,12 +291,22 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 
 	See Also
 	--------
+	`Parameters_writePython`
+		Read what each keyword argument does.
 	`settings_isortDEFAULT`
 		Inspect the settings for sorting imports.
+	`settings_ruffCheckDEFAULT`
+		Inspect the settings for `ruff check`.
 	`settings_ruffDEFAULT`
 		Inspect the settings for `ruff format`.
 	`writeStringToHere`
 		Write text to the same destination types without Python-source formatting.
+
+	The Format of Another Package
+	-----------------------------
+	Ruff looks for a `pyproject.toml` that has Ruff settings in the directory of `pathFilename` and in
+	each directory above it. A command-line argument overrides the file, so empty settings give the
+	source the format of the package that receives it.
 
 	Imports That Remain
 	-------------------
@@ -304,25 +329,30 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 		pythonSource: str = ast.unparse(astModule)
 		writePython(pythonSource, pathFilename)
 		```
+
+	Write a module in a package that has its own Ruff settings.
+
+		```python
+		writePython(pythonSource, pathFilename, settings_isort={'profile': 'black'}
+			, settings_ruff=(), settings_ruffCheck=())
+		```
 	"""
 	pathFilenameRuff: Path = Path('textStream.py')
 	if not isinstance(pathFilename, TextIOBase):
 		pathFilenameRuff = Path(pathFilename)
 
-	# ruff check --preview --select missing-whitespace-around-parameter-equals
-	# use preview
-	# use the names, not the numbers
-	# Storing these settings in the function == hardcoded settings.
-	rulesRuff: str = '--select=E303,missing-whitespace-around-parameter-equals'
-	if not keepImportsUnused:  # TODO this is backwards, in two ways. `removeImportsUnused`. `rulesRuff = '--select=E303'` append rule if `True`.
-		rulesRuff += ',F401'
+	# TODO `keepImportsUnused` is backwards. `removeImportsUnused`.
+	if not settings.get('keepImportsUnused'):
+		# This is before the format, because Ruff does not remove the blank lines and the parentheses of an import that it removes.
+		pythonSource = _runRuff(pythonSource, 'check', '--fix-only', '--isolated', '--preview', '--select=unused-import,empty-type-checking-block'
+			, f"--stdin-filename={pathFilenameRuff.with_suffix('.py')}")
 
-	pythonSource = _runRuff(pythonSource, 'format', *settings_ruffDEFAULT, f"--stdin-filename={pathFilenameRuff}")
-	# `E303` permits only one blank line in a row if the filename has the suffix `.pyi`.
-	pythonSource = _runRuff(pythonSource, 'check', '--isolated', '--preview', '--fix-only', rulesRuff
-		, f"--stdin-filename={pathFilenameRuff.with_suffix('.pyi')}")
+	pythonSource = _runRuff(pythonSource, 'format', *settings.get('settings_ruff', settings_ruffDEFAULT), f"--stdin-filename={pathFilenameRuff}")
+	# Without `--preview`, Ruff accepts only the number of a rule, and the settings of the caller might not have `--preview`.
+	pythonSource = _runRuff(pythonSource, 'check', '--fix-only', *settings.get('settings_ruffCheck', settings_ruffCheckDEFAULT), '--ignore=F401'
+		, f"--stdin-filename={pathFilenameRuff.with_suffix('.py')}")
 
-	settings_isort: dict[str, Any] = settings_isortDEFAULT
+	settings_isort: dict[str, Any] = settings.get('settings_isort', settings_isortDEFAULT)
 	return writeStringToHere(isort_code(pythonSource.lstrip('\n'), **settings_isort), pathFilename)
 
 @overload
