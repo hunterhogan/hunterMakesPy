@@ -153,6 +153,7 @@ def test_removeExtraWhitespace(string: str, expected: str) -> None:
 	pytest.param(((setPrimes := {37, 41}), (frozensetPrimes := frozenset((43, 47)))), [*map(str, setPrimes), *map(str, frozensetPrimes)], id='setFrozenset'),
 	pytest.param((deque((3, 5, 8)),), ['3', '5', '8'], id='iterableDeque'),
 	pytest.param((numpy.array([11, 13, 17]),), ['11', '13', '17'], id='arrayNumpy'),
+	pytest.param((numpy.array(5), 'SW'), ['5', 'SW'], id='arrayNumpyZeroDimensional'),
 	pytest.param((numpy.int64(89),), ['89'], id='scalarNumpy'),
 	pytest.param((functionPurePython, functionBuiltin, functionCached, int), ['dedent', 'len', 'factorial', 'int'], id='callablesNamed'),
 	pytest.param((methodBoundPython,), ['limit_denominator'], id='methodBoundPython'),
