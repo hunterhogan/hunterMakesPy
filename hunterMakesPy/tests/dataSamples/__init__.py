@@ -5,6 +5,7 @@
 - callables.py: Callables named by kind
 - classes.py: Classes whose instances exhibit one unusual behavior
 - containers.py: Built-in containers named by their structure and by the kind of their values
+- distributions.py: The text of the `METADATA` files of installed distributions
 - messages.py: Messages that a caller supplies to a function that raises
 - packages.py: Package identifiers named by whether the test environment has the package installed
 - pyprojects.py: The text of `pyproject.toml` files

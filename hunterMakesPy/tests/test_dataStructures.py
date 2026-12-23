@@ -10,7 +10,7 @@ from hunterMakesPy.tests.dataSamples.arrays import lookupArraysInteger
 from hunterMakesPy.tests.dataSamples.arraysRLE import (
 	rleArray8x8Checkerboard, rleArray13x9Saddle, rleArray60x1025MelMask, rleArray100x100Modular)
 from hunterMakesPy.tests.dataSamples.callables import (
-	callableItemGetter, callablePartial, functionBuiltin, functionCached, functionPurePython)
+	callableItemGetter, callablePartial, functionBuiltin, functionCached, functionPurePython, methodBoundPython)
 from hunterMakesPy.tests.dataSamples.classes import (
 	StrDividesByZero, StrFormatsBadSpecification, StrReadsAbsentAttribute, StrReturnsNone, StrReturnsNoneText)
 from hunterMakesPy.tests.dataSamples.containers import (
@@ -25,7 +25,7 @@ import numpy
 import pytest
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable, Mapping
+	from collections.abc import Iterable, Iterator, Mapping
 	from numpy.typing import NDArray
 	from typing import Any
 
@@ -39,8 +39,12 @@ if TYPE_CHECKING:
 	'arrayValueRepeat': ('[211]+[223]*3', '[211]+[223]*3'),
 	'arrayValueRepeatNegative': ('[5]+[-3]*3', '[5]+[-3]*3'),
 	'arrayRangeRepeat': ('[*range(251,257)]+[271]*3', '[*range(251,257)]+[271]*3'),
+	'arrayRangeRepeatRepeatValue': ('[*range(10)]+[9]*3+[13]*5+[21]', '[*range(10)]+[9]*3+[13]*5+[21]'),
 	'arrayRepeatRepeatValue': ('[313]*3+[331]*2+[349]', '[313]*3+[331]*2+[349]'),
 	'arrayRepeatRange': ('[373]*3+[*range(383,389)]', '[373]*3+[*range(383,389)]'),
+	'arrayRangeMaximumUInt64': (
+		'[*range(18446744073709551606,18446744073709551616)]', '[*range(18446744073709551606,18446744073709551616)]',
+	),
 	'arrayRangeNegative': ('[*range(-34,35)]', '[*range(-34,35)]'),
 	'arrayValueRangeRepeat': ('[281,*range(291,297)]+[307]*2', '[281,*range(291,297)]+[307]*2'),
 	'arrayRepeatRangeValue': ('[401]*7+[*range(409,415),421]', '[401]*7+[*range(409,415),421]'),
@@ -101,12 +105,28 @@ def test_autoDecodingRLERoundTripGenerated(arrayTarget: NDArray[numpy.int64], as
 	assert_array_equal(numpy.array(eval(encoded), dtype=arrayTarget.dtype), arrayTarget, autoDecodingRLE.__name__, encoded)  # ruff: ignore[eval]
 	assert len(encoded) <= len(str(arrayTarget.tolist())), f'{autoDecodingRLE.__name__} is longer than `str(arrayTarget.tolist())`: {encoded!r}.'
 
+@pytest.mark.parametrize('assumeAddSpaces', [False, True])
+@pytest.mark.parametrize('shape, expected', (
+	pytest.param((0, 3), '[]', id='array0x3'),
+	pytest.param((2, 0), '[[],[]]', id='array2x0'),
+	pytest.param((2, 0, 3), '[[],[]]', id='array2x0x3'),
+	pytest.param((2, 3, 0), '[[[],[],[]],[[],[],[]]]', id='array2x3x0'),
+))
+def test_autoDecodingRLEAxisEmpty(shape: tuple[int, ...], assumeAddSpaces: bool, expected: str) -> None:
+	"""The expression does not store the dimensions beyond an empty axis, so `test_autoDecodingRLERoundTrip` cannot have these arrays.
+
+	(AI generated docstring)
+	"""
+	assertEqualTo(autoDecodingRLE(numpy.zeros(shape, dtype=numpy.int64), assumeAddSpaces=assumeAddSpaces), expected, autoDecodingRLE.__name__, shape, assumeAddSpaces=assumeAddSpaces)
+
 @pytest.mark.parametrize('string, expected', (
 	pytest.param('[13, 21,  34]', '[13,21,34]', id='listSpaces'),
 	pytest.param('( 3, 5 )', '(3,5)', id='tupleSpaces'),
 	pytest.param('[\n\t8,\n\t13\n]', '[8,13]', id='listNewlinesTabs'),
 	pytest.param("{'NE': 37, 'SW': 41}", "{'NE': 37,'SW': 41}", id='dictionaryKeepsColonSpace'),
 	pytest.param('[*range(50,60)]', '[*range(50,60)]', id='alreadyCompact'),
+	pytest.param("['NE, SW', '( N )']", "['NE,SW','(N)']", id='quotedText'),
+	pytest.param('', '', id='stringEmpty'),
 ))
 def test_removeExtraWhitespace(string: str, expected: str) -> None:
 	assertEqualTo(removeExtraWhitespace(string), expected, removeExtraWhitespace.__name__, string)
@@ -125,12 +145,17 @@ def test_removeExtraWhitespace(string: str, expected: str) -> None:
 	pytest.param((b'\x0b', bytearray(b'DEADBEEF')), ["b'\\x0b'", "bytearray(b'DEADBEEF')"], id='bytesBytearray'),
 	pytest.param((memoryview(b'DEADBEEF'),), ['DEADBEEF'], id='memoryviewDecoded'),
 	pytest.param(({'phi': 1.618},), ['phi', '1.618'], id='dictionary'),
+	pytest.param(
+		({'users': ['alice'], 'config': {'host': 'localhost'}},), ['users', 'alice', 'config', 'host', 'localhost'], id='dictionaryNested'
+	),
 	pytest.param(([{'NE': 37}, {'SW': 41}],), ['NE', '37', 'SW', '41'], id='listOfDictionaries'),
 	pytest.param(((13, 17), [19, 23], range(3, 5)), ['13', '17', '19', '23', '3', '4'], id='tupleListRange'),
 	pytest.param(((setPrimes := {37, 41}), (frozensetPrimes := frozenset((43, 47)))), [*map(str, setPrimes), *map(str, frozensetPrimes)], id='setFrozenset'),
 	pytest.param((deque((3, 5, 8)),), ['3', '5', '8'], id='iterableDeque'),
 	pytest.param((numpy.array([11, 13, 17]),), ['11', '13', '17'], id='arrayNumpy'),
+	pytest.param((numpy.int64(89),), ['89'], id='scalarNumpy'),
 	pytest.param((functionPurePython, functionBuiltin, functionCached, int), ['dedent', 'len', 'factorial', 'int'], id='callablesNamed'),
+	pytest.param((methodBoundPython,), ['limit_denominator'], id='methodBoundPython'),
 	pytest.param((callableItemGetter, callablePartial), ['itemgetter', 'partial'], id='callablesUnnamed'),
 	pytest.param((StrReturnsNone(),), [], id='objectStrReturnsNone'),
 	pytest.param((StrReturnsNoneText(),), ['None'], id='objectStrReturnsNoneText'),
@@ -239,6 +264,34 @@ def test_updateExtendPolishDictionaryLists(dictionaryLists: tuple[Mapping[str, I
 		, destroyDuplicates=destroyDuplicates, reorderLists=reorderLists, killErroneousDataTypes=killErroneousDataTypes
 	)
 	assert dictionaryLists == dictionaryListsBefore, f'{updateExtendPolishDictionaryLists.__name__} modified its input mappings: {dictionaryLists!r}.'
+
+@pytest.mark.parametrize('killErroneousDataTypes', (False, True))
+@pytest.mark.parametrize('reorderLists', (False, True))
+@pytest.mark.parametrize('destroyDuplicates', (False, True))
+def test_updateExtendPolishDictionaryListsNew(destroyDuplicates: bool, reorderLists: bool, killErroneousDataTypes: bool) -> None:
+	"""One mapping has the same treatment as many, so its lists are not the lists of the result.
+
+	(AI generated docstring)
+	"""
+	merged: dict[str, list[int]] = updateExtendPolishDictionaryLists(
+		lookupPrimesFewer, destroyDuplicates=destroyDuplicates, reorderLists=reorderLists, killErroneousDataTypes=killErroneousDataTypes)
+	assert merged is not lookupPrimesFewer, f'{updateExtendPolishDictionaryLists.__name__} returned the mapping it received.'
+	assert merged['NE'] is not lookupPrimesFewer['NE'], f'{updateExtendPolishDictionaryLists.__name__} returned a list it received.'
+
+@pytest.mark.parametrize('killErroneousDataTypes', (False, True))
+@pytest.mark.parametrize('reorderLists', (False, True))
+def test_updateExtendPolishDictionaryListsReferences(reorderLists: bool, killErroneousDataTypes: bool) -> None:
+	"""The elements of `boxOfLookupsNested` are lists, which are not hashable, so `destroyDuplicates` cannot be `True`.
+
+	(AI generated docstring)
+	"""
+	merged: dict[str, list[list[int]]] = updateExtendPolishDictionaryLists(*boxOfLookupsNested, reorderLists=reorderLists, killErroneousDataTypes=killErroneousDataTypes)
+	assertEqualTo([*map(id, merged['NE'])], [*map(id, boxOfLookupsNested[0]['NE'])], updateExtendPolishDictionaryLists.__name__, *boxOfLookupsNested, reorderLists=reorderLists, killErroneousDataTypes=killErroneousDataTypes)
+
+def test_updateExtendPolishDictionaryListsIterator() -> None:
+	iteratorPrimes: Iterator[int] = iter((11, 13))
+	assertEqualTo(updateExtendPolishDictionaryLists({'NE': iteratorPrimes}, {'NE': (), 'SW': ()}), {'NE': [11, 13], 'SW': []}, updateExtendPolishDictionaryLists.__name__)
+	assertEqualTo([*iteratorPrimes], [], updateExtendPolishDictionaryLists.__name__)
 
 @pytest.mark.parametrize('dictionaryLists, destroyDuplicates, reorderLists, killErroneousDataTypes, expected, match', (
 	pytest.param(boxOfLookupsIntValues, False, False, False, TypeError, "'int' object is not iterable", id='boxOfLookupsIntValues-False-False-False'),

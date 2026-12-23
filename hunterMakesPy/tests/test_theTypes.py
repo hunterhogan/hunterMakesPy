@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Hashable
-from hunterMakesPy import CallableFunction, ConcurrencyLimit, identifierDotAttribute, Ordinals, 小于, 文义, 文件
+from hunterMakesPy import CallableFunction, ConcurrencyLimit, identifierDotAttribute, Ordinals, Parameters_writePython, 小于, 文义, 文件
 from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.callables import (
 	callableItemGetter, callablePartial, functionBuiltin, functionCached, functionPurePython, methodBoundPython)
@@ -34,6 +34,13 @@ def test_identifierDotAttribute() -> None:
 def test_ConcurrencyLimit() -> None:
 	"""Reference: the type of `limit` in the docstring of `defineConcurrencyLimit`, which `ConcurrencyLimit` annotates."""
 	assertEqualTo(ConcurrencyLimit, bool | float | int | None, 'ConcurrencyLimit')
+
+def test_Parameters_writePython() -> None:
+	assertEqualTo(
+		(Parameters_writePython.__required_keys__, Parameters_writePython.__optional_keys__)
+		, (frozenset(), frozenset(('keepImportsUnused', 'settings_isort', 'settings_ruff', 'settings_ruffCheck')))
+		, Parameters_writePython.__name__
+	)
 
 @pytest.mark.parametrize('typeVariable, expected', (
 	pytest.param(小于, Ordinals, id='小于'),

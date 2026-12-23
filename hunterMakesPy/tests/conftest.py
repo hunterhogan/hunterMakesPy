@@ -1,4 +1,4 @@
-"""Fixtures that own temporary files, the working directory, and isolated copies of samples that a target mutates."""
+"""Fixtures that own temporary files, the working directory, the import path, and isolated copies of samples that a target mutates."""
 from __future__ import annotations
 
 from hunterMakesPy.tests.dataSamples.classes import ListGrowsWhenIterated
@@ -9,6 +9,19 @@ if TYPE_CHECKING:
 	from collections.abc import Collection
 	from pathlib import Path
 	from typing import Any
+
+@pytest.fixture
+def distributionInstalled(request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+	"""Name, `cobraPy-stubs`, of a distribution that only one test has installed, and whose `METADATA` contains `request.param`.
+
+	(AI generated docstring)
+	"""
+	pathSitePackages: Path = tmp_path / 'site-packages'
+	pathMetadata: Path = pathSitePackages / 'cobrapy_stubs-2.3.5.dist-info'
+	pathMetadata.mkdir(parents=True)
+	(pathMetadata / 'METADATA').write_text(request.param, encoding='utf-8')
+	monkeypatch.syspath_prepend(pathSitePackages)
+	return 'cobraPy-stubs'
 
 @pytest.fixture
 def listInt_Allegedly(request: pytest.FixtureRequest) -> Collection[Any] | int | None:
@@ -24,6 +37,17 @@ def pathFilename(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
 	if request.param is not None:
 		pathFilename.write_text(request.param, encoding='utf-8')
 	return pathFilename
+
+@pytest.fixture
+def pathPackageNamespace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+	"""Directory, owned by one test, of a namespace package: Python can import it, and it has no `__init__.py`.
+
+	(AI generated docstring)
+	"""
+	pathPackageNamespace: Path = tmp_path / 'site-packages' / 'cobraNamespace'
+	pathPackageNamespace.mkdir(parents=True)
+	monkeypatch.syspath_prepend(pathPackageNamespace.parent)
+	return pathPackageNamespace
 
 @pytest.fixture
 def pathWorkingDirectory(request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
