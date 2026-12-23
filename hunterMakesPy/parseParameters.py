@@ -130,7 +130,6 @@ def defineConcurrencyLimit(*, limit: ConcurrencyLimit, cpuTotal: int = multiproc
 	#https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.ProcessPoolExecutor
 	if sys.platform == "win32":
 		concurrencyLimit = min(concurrencyLimit, 61)
-	#pyrefly: ignore[unnecessary-type-conversion] #=SIN= Insurance.
 	return int(max(concurrencyLimit, 1))
 
 def intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None = None, parameterType: type[Any] | None = None) -> list[int]:
@@ -265,7 +264,7 @@ def oopsieKwargsie(huh: Any) -> bool | str | None:
 	if not isinstance(huh, str):
 		try:
 			huh = str(huh)
-		#ruff: ignore[blind-except]
+		#ruff: ignore[catch-exception-or-base-exception]
 		except BaseException:
 			return huh
 	formatted: str = huh.strip().title()

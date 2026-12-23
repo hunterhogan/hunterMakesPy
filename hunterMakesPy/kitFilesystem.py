@@ -341,9 +341,7 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 	if not isinstance(pathFilename, TextIOBase):
 		pathFilenameRuff = Path(pathFilename)
 
-	# TODO `keepImportsUnused` is backwards. `removeImportsUnused`.
-	if not settings.get('keepImportsUnused'):
-		# This is before the format, because Ruff does not remove the blank lines and the parentheses of an import that it removes.
+	if not settings.get('keepImportsUnused'):  # ty: ignore[truthiness-test-of-none-union]
 		pythonSource = _runRuff(pythonSource, 'check', '--fix-only', '--isolated', '--preview', '--select=unused-import,empty-type-checking-block'
 			, f"--stdin-filename={pathFilenameRuff.with_suffix('.py')}")
 

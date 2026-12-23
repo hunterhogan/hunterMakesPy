@@ -77,7 +77,7 @@ def test_autoDecodingRLE(arrayTarget: NDArray[numpy.integer[Any]], assumeAddSpac
 @pytest.mark.parametrize('arrayTarget', lookupArraysInteger.values(), ids=lookupArraysInteger.keys())
 def test_autoDecodingRLERoundTrip(arrayTarget: NDArray[numpy.integer[Any]], assumeAddSpaces: bool) -> None:
 	encoded: str = autoDecodingRLE(arrayTarget, assumeAddSpaces=assumeAddSpaces)
-	assert_array_equal(numpy.array(eval(encoded), dtype=arrayTarget.dtype), arrayTarget, autoDecodingRLE.__name__, encoded)  # ruff: ignore[suspicious-eval-usage]
+	assert_array_equal(numpy.array(eval(encoded), dtype=arrayTarget.dtype), arrayTarget, autoDecodingRLE.__name__, encoded)  # ruff: ignore[eval]
 	assert len(encoded) <= len(str(arrayTarget.tolist())), f'{autoDecodingRLE.__name__} is longer than `str(arrayTarget.tolist())`: {encoded!r}.'
 
 @given(
@@ -98,7 +98,7 @@ def test_autoDecodingRLERoundTripGenerated(arrayTarget: NDArray[numpy.int64], as
 	them, including toward negative values. `numpy.tile` repeats each row 1 to 3 times, which forms runs of ranges.
 	"""
 	encoded: str = autoDecodingRLE(arrayTarget, assumeAddSpaces=assumeAddSpaces)
-	assert_array_equal(numpy.array(eval(encoded), dtype=arrayTarget.dtype), arrayTarget, autoDecodingRLE.__name__, encoded)  # ruff: ignore[suspicious-eval-usage]
+	assert_array_equal(numpy.array(eval(encoded), dtype=arrayTarget.dtype), arrayTarget, autoDecodingRLE.__name__, encoded)  # ruff: ignore[eval]
 	assert len(encoded) <= len(str(arrayTarget.tolist())), f'{autoDecodingRLE.__name__} is longer than `str(arrayTarget.tolist())`: {encoded!r}.'
 
 @pytest.mark.parametrize('string, expected', (
