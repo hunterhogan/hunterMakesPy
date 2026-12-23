@@ -16,9 +16,11 @@ arrayEmpty: NDArray[numpy.int64] = numpy.array([], dtype=numpy.int64)
 arrayScalarFibonacci: NDArray[numpy.int64] = numpy.array(233)
 
 arrayRange: NDArray[numpy.int64] = numpy.arange(50, 60)
+arrayRangeMaximumUInt64: NDArray[numpy.uint64] = numpy.array([*range(2**64 - 10, 2**64)], dtype=numpy.uint64)
 arrayRangeNegative: NDArray[numpy.int64] = numpy.arange(-34, 35)
 arrayRangeRange: NDArray[numpy.int64] = numpy.array([*range(461, 471), *range(479, 487)])
 arrayRangeRepeat: NDArray[numpy.int64] = numpy.array([*range(251, 257), 271, 271, 271])
+arrayRangeRepeatRepeatValue: NDArray[numpy.int64] = numpy.array([*range(10), 9, 9, 9, 13, 13, 13, 13, 13, 21])
 arrayRangeRun: NDArray[numpy.int64] = numpy.tile(numpy.arange(-5, 5), 3)
 arrayRangeValue: NDArray[numpy.int64] = numpy.array([*range(91, 97), 101])
 arrayRepeat: NDArray[numpy.int64] = numpy.array([191, 191, 191])
@@ -53,7 +55,7 @@ array60x1025MelMask: NDArray[numpy.int32] = (
 	(edgesMelBands44100Hz[:-2, None] <= numpy.arange(1025)) & (numpy.arange(1025) < edgesMelBands44100Hz[2:, None])
 ).astype(numpy.int32)
 
-lookupArraysInteger: dict[str, NDArray[numpy.int32] | NDArray[numpy.int64]] = {
+lookupArraysInteger: dict[str, NDArray[numpy.int32] | NDArray[numpy.int64] | NDArray[numpy.uint64]] = {
 	'array2x2x2Primes': array2x2x2Primes,
 	'array2x3Primes': array2x3Primes,
 	'array2x3x5Range': array2x3x5Range,
@@ -65,9 +67,11 @@ lookupArraysInteger: dict[str, NDArray[numpy.int32] | NDArray[numpy.int64]] = {
 	'array100x100Modular': array100x100Modular,
 	'arrayEmpty': arrayEmpty,
 	'arrayRange': arrayRange,
+	'arrayRangeMaximumUInt64': arrayRangeMaximumUInt64,
 	'arrayRangeNegative': arrayRangeNegative,
 	'arrayRangeRange': arrayRangeRange,
 	'arrayRangeRepeat': arrayRangeRepeat,
+	'arrayRangeRepeatRepeatValue': arrayRangeRepeatRepeatValue,
 	'arrayRangeRun': arrayRangeRun,
 	'arrayRangeValue': arrayRangeValue,
 	'arrayRepeat': arrayRepeat,

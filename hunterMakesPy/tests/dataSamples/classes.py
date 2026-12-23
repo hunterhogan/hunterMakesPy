@@ -19,6 +19,15 @@ class ListGrowsWhenIterated(UserList[int]):
 		self.append(89)
 		return super().__iter__()
 
+class SizedNotIterable:
+	"""Have a length but no way to iterate, so `iter(instance)` raises `TypeError`.
+
+	(AI generated docstring)
+	"""
+
+	def __len__(self) -> int:
+		return 3
+
 class StrReturnsNone:
 	"""Return `None` from `__str__`, so `str(instance)` raises `TypeError`."""
 

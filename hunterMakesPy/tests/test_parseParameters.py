@@ -5,9 +5,11 @@ from decimal import Decimal
 from fractions import Fraction
 from hunterMakesPy.parseParameters import defineConcurrencyLimit, intInnit, oopsieKwargsie
 from hunterMakesPy.tests import assertEqualTo
-from hunterMakesPy.tests.dataSamples.classes import ListGrowsWhenIterated, StrReturnsNone
+from hunterMakesPy.tests.dataSamples.classes import (
+	ListGrowsWhenIterated, SizedNotIterable, StrDividesByZero, StrReturnsNone, StrReturnsNoneText)
 from hypothesis import given, strategies
 from typing import Any, TYPE_CHECKING
+import multiprocessing
 import numpy
 import pytest
 import re as regex
@@ -23,6 +25,8 @@ if TYPE_CHECKING:
 	pytest.param(0, 13, 13, id='zero'),
 	pytest.param(0.0, 13, 13, id='zeroFloat'),
 	pytest.param(True, 13, 1, id='True'),
+	pytest.param(1, 13, 1, id='count1'),
+	pytest.param(1.0, 13, 1, id='count1Float'),
 	pytest.param(5, 13, 5, id='count5'),
 	pytest.param(21, 13, 21, id='count21ExceedsCPUs'),
 	pytest.param(1.5, 13, 2, id='count3HalvesRoundsUp'),
@@ -34,6 +38,8 @@ if TYPE_CHECKING:
 	pytest.param(-0.25, 13, 10, id='reserveFraction1Quarter'),
 	pytest.param(-0.5, 13, 7, id='reserveFraction1HalfRoundsToEven'),
 	pytest.param(-0.99, 13, 1, id='reserveFraction99HundredthsMinimum'),
+	pytest.param(-1, 13, 12, id='reserveCount1'),
+	pytest.param(-1.0, 13, 12, id='reserveCount1Float'),
 	pytest.param(-2.5, 13, 11, id='reserveCount5HalvesRoundsToEven'),
 	pytest.param(-3, 13, 10, id='reserveCount3'),
 	pytest.param(-21, 13, 1, id='reserveCount21Minimum'),
@@ -53,6 +59,12 @@ if TYPE_CHECKING:
 def test_defineConcurrencyLimit(limit: ConcurrencyLimit | str, cpuTotal: int, expected: int) -> None:
 	concurrencyLimit = defineConcurrencyLimit(limit=limit, cpuTotal=cpuTotal)  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 	assertEqualTo((concurrencyLimit, type(concurrencyLimit)), (expected, int), defineConcurrencyLimit.__name__, limit=limit, cpuTotal=cpuTotal)
+
+def test_defineConcurrencyLimitDefault() -> None:
+	assertEqualTo(
+		defineConcurrencyLimit(limit=None), defineConcurrencyLimit(limit=None, cpuTotal=multiprocessing.cpu_count())
+		, defineConcurrencyLimit.__name__, limit=None
+	)
 
 @given(
 	limit=strategies.one_of(strategies.none(), strategies.booleans(), strategies.integers(-233, 233), strategies.floats(-233, 233))
@@ -95,6 +107,7 @@ def test_defineConcurrencyLimitError(limit: str, cpuTotal: int, expected: type[E
 	pytest.param([Decimal('233.0'), Fraction(754, 2)], [233, 377], id='listDecimalFractionWhole'),
 	pytest.param(['9007199254740993'], [9007199254740993], id='listStringAbove2上53'),
 	pytest.param(numpy.array([89, 144]), [89, 144], id='arrayNumpy'),
+	pytest.param({34: 'NE', 21: 'SW'}, [34, 21], id='dictionaryKeys'),
 ))
 def test_intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None, parameterType: type | None, expected: list[int]) -> None:
 	"""`listMemoryviewUTF8ArabicIndic` holds the Arabic-Indic digits for 21, encoded as UTF-8 (RFC 3629).
@@ -103,6 +116,7 @@ def test_intInnit(listInt_Allegedly: Collection[Any], parameterName: str | None,
 	"""
 	listInt: list[int] = intInnit(listInt_Allegedly, parameterName, parameterType)
 	assertEqualTo((listInt, [*map(type, listInt)]), (expected, [*map(type, expected)]), intInnit.__name__, listInt_Allegedly, parameterName, parameterType)
+	assert listInt is not listInt_Allegedly, f'{intInnit.__name__} returned the collection it received.'
 
 @given(strategies.lists(strategies.integers(), min_size=1))
 def test_intInnitGenerated(listInt: list[int]) -> None:
@@ -115,7 +129,9 @@ def test_intInnitGenerated(listInt: list[int]) -> None:
 	pytest.param([], ValueError, 'I did not receive a value for `{parameterName}`', id='listEmpty'),
 	pytest.param(None, ValueError, 'I did not receive a value for `{parameterName}`', id='None'),
 	pytest.param(13, TypeError, "object of type 'int' has no len()", id='intNotCollection'),
+	pytest.param(SizedNotIterable(), TypeError, "'SizedNotIterable' object is not iterable", id='SizedNotIterable'),
 	pytest.param([True], TypeError, (messageElement := '{parameterName}` must have integers in type(s) `{parameterType}`'), id='listBool'),
+	pytest.param([numpy.True_], TypeError, messageElement, id='listNumpyBool'),
 	pytest.param([13.7], ValueError, messageElement, id='listFloatFractional'),
 	pytest.param([float('inf')], ValueError, messageElement, id='listInfinity'),
 	pytest.param([float('nan')], ValueError, messageElement, id='listNaN'),
@@ -142,6 +158,15 @@ def test_intInnitError(listInt_Allegedly: Collection[Any] | int | None, paramete
 	with pytest.raises(expected, match=regex.escape(message.format(parameterName=parameterName or 'the parameter', parameterType=parameterType or list))):
 		intInnit(listInt_Allegedly, parameterName, parameterType)  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 
+@pytest.mark.parametrize('listInt_Allegedly, expected, message', (
+	pytest.param(['8080', 443.5], ValueError, '`allegedInt = 443.5` of type `float` as an element in a `list`', id='listFloat'),
+	pytest.param((443, 'NW'), ValueError, "`allegedInt = 'NW'` of type `str` as an element in a `tuple`", id='tupleString'),
+	pytest.param((22, None), TypeError, '`allegedInt = None` of type `NoneType` as an element in a `tuple`', id='tupleNone'),
+))
+def test_intInnitElementError(listInt_Allegedly: Collection[Any], expected: type[Exception], message: str) -> None:
+	with pytest.raises(expected, match=f'^{regex.escape(f"I received {message}, but `server_ports` must have integers")}'):
+		intInnit(listInt_Allegedly, 'server_ports')
+
 @pytest.mark.parametrize('huh, expected', (
 	pytest.param('True', True, id='True'),
 	pytest.param('TRUE', True, id='TRUE'),
@@ -157,10 +182,14 @@ def test_intInnitError(listInt_Allegedly: Collection[Any] | int | None, paramete
 	pytest.param('123', '123', id='stringDigits'),
 	pytest.param('True story', 'True story', id='stringTrueStory'),
 	pytest.param('', '', id='stringEmpty'),
+	pytest.param('\tnE ', '\tnE ', id='stringNEWhitespace'),
 	pytest.param(123, '123', id='int'),
 	pytest.param(True, True, id='boolTrue'),
+	pytest.param(False, False, id='boolFalse'),
 	pytest.param(None, None, id='objectNone'),
 	pytest.param((objectStrReturnsNone := StrReturnsNone()), objectStrReturnsNone, id='objectStrReturnsNone'),
+	pytest.param((objectStrDividesByZero := StrDividesByZero()), objectStrDividesByZero, id='objectStrDividesByZero'),
+	pytest.param(StrReturnsNoneText(), None, id='objectStrReturnsNoneText'),
 ))
 def test_oopsieKwargsie(huh: Any, expected: object) -> None:
 	interpretation: bool | str | None = oopsieKwargsie(huh)
