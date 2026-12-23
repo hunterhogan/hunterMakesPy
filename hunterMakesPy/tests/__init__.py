@@ -19,7 +19,7 @@ Test package organization (in hunterMakesPy/tests/):
 - test_dataStructures.py: Run-length encoding, whitespace removal, string extraction, and merging mappings of lists
 - test_kitFilesystem.py: Writing and appending text, writing Python source, creating directories, and importing identifiers
 - test_parseParameters.py: Worker counts, integer validation, and interpreting strings as `True`, `False`, or `None`
-- test_semiotics.py: Semantic constants and ANSI color sequences
+- test_semiotics.py: Semantic numbers and ANSI color sequences
 - test_theTypes.py: Runtime behavior of `CallableFunction`, the type aliases, the keys of `Parameters_writePython`, and the bounds
   of the type variables
 """
