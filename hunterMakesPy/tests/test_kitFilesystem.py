@@ -161,6 +161,27 @@ def test_writePythonStream(pythonSource: str, keepImportsUnused: bool, expected:
 	assert writePython(pythonSource, streamText, keepImportsUnused=keepImportsUnused) is streamText, f'{writePython.__name__} did not return the stream it received.'
 	assertEqualTo(streamText.getvalue(), expected, writePython.__name__, pythonSource, streamText, keepImportsUnused)
 
+@pytest.mark.parametrize('keepImportsUnused, expected', (
+	pytest.param(False, 'import math\n\n\ndef south():\n  return math.gcd(\n    221, 323\n  )\n', id='False'),
+	pytest.param(True, 'import math\nimport os\n\n\ndef south():\n  return math.gcd(\n    221, 323\n  )\n', id='True'),
+))
+def test_writePythonSettings(tmp_path: Path, keepImportsUnused: bool, expected: str) -> None:
+	"""Empty Ruff settings give the source the format of the package that receives it."""
+	writeStringToHere('[tool.ruff]\nindent-width = 2\nline-length = 24\nlint.select = ["F"]\n', tmp_path / 'pyproject.toml')
+	pythonSource: str = 'import math\nimport os\ndef south():\n\treturn math.gcd(221, 323)\n'
+	assertEqualTo(writePython(pythonSource, tmp_path / 'north' / 'moduleWritten.py', keepImportsUnused=keepImportsUnused
+		, settings_isort={'profile': 'black'}, settings_ruff=(), settings_ruffCheck=()).read_text(encoding='utf-8'), expected
+		, writePython.__name__, pythonSource, keepImportsUnused)
+
+def test_writePythonTypeChecking(tmp_path: Path) -> None:
+	"""A `TYPE_CHECKING` block that has only unused imports does not remain."""
+	pythonSource: str = 'from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n\tfrom pathlib import Path\nfibonacci = 13\n'
+	assertEqualTo(writePython(pythonSource, tmp_path / 'moduleWritten.py').read_text(encoding='utf-8'), 'fibonacci = 13\n', writePython.__name__, pythonSource)
+
+def test_writePythonPackageInit(tmp_path: Path) -> None:
+	assertEqualTo(writePython(sourceImportsUnused, tmp_path / '__init__.py').read_text(encoding='utf-8')
+		, 'from __future__ import annotations\n\nimport math\nimport os\nimport sys\n\nfibonacci = 13\n', writePython.__name__, sourceImportsUnused)
+
 @markParametrizeTexts
 def test_writeStringToHere(tmp_path: Path, this: str) -> None:
 	pathFilename: Path = tmp_path / 'north' / 'east' / 'written.txt'

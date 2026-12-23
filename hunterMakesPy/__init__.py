@@ -43,6 +43,8 @@ Type Definitions
 		String representing a dotted attribute identifier.
 	Ordinals
 		Protocol for types supporting comparison operators.
+	Parameters_writePython
+		Optional keyword arguments of `kitFilesystem.writePython`.
 	小于
 		Type variable bound to `Ordinals`.
 	文义
@@ -90,7 +92,7 @@ from hunterMakesPy.semiotics import (
 # isort: split
 from hunterMakesPy.theTypes import (
 	CallableFunction as CallableFunction, ConcurrencyLimit as ConcurrencyLimit, identifierDotAttribute as identifierDotAttribute,
-	Ordinals as Ordinals, 小于 as 小于, 文义 as 文义, 文件 as 文件)
+	Ordinals as Ordinals, Parameters_writePython as Parameters_writePython, 小于 as 小于, 文义 as 文义, 文件 as 文件)
 
 # isort: split
 from hunterMakesPy.coping import PackageSettings as PackageSettings, raiseIfNone as raiseIfNone

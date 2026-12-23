@@ -19,6 +19,10 @@ Protocols
 	Ordinals
 		Annotate a value that comparison operators can order.
 
+Typed Dictionaries
+	Parameters_writePython
+		Annotate the optional keyword arguments of `kitFilesystem.writePython`.
+
 Type Variables
 	小于
 		Type variable bound to `Ordinals`.
@@ -31,6 +35,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable
 from typing import Protocol, runtime_checkable, TYPE_CHECKING, TypeVar
+from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
 	from typing import Self, TypeAlias
@@ -237,3 +242,20 @@ class CallableFunction[**P, R](Protocol):
 	def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:
 		"""Call the function."""
 		...
+
+class Parameters_writePython(TypedDict, total=False, closed=True):
+	"""Choose what `hunterMakesPy.kitFilesystem.writePython` does with Python source.
+
+	(AI generated docstring)
+
+	Each value replaces the whole default. An absent key keeps the default.
+	"""
+
+	keepImportsUnused: bool
+	"""Whether to keep every import, for a module that imports an object only so that something else can find the object."""
+	settings_isort: dict[str, bool | int | str | list[str]]
+	"""Keyword arguments of `isort.code`. The default is `settings_isortDEFAULT`."""
+	settings_ruff: tuple[str, ...]
+	"""Command-line arguments of `ruff format`. The default is `settings_ruffDEFAULT`."""
+	settings_ruffCheck: tuple[str, ...]
+	"""Command-line arguments of `ruff check --fix-only`. The default is `settings_ruffCheckDEFAULT`."""
