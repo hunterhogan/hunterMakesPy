@@ -8,6 +8,7 @@ from hunterMakesPy.tests import assertEqualTo
 from hunterMakesPy.tests.dataSamples.classes import (
 	ListGrowsWhenIterated, SizedNotIterable, StrDividesByZero, StrReturnsNone, StrReturnsNoneText)
 from hypothesis import given, strategies
+from math import inf, nan
 from typing import Any, TYPE_CHECKING
 import multiprocessing
 import numpy
@@ -43,6 +44,9 @@ if TYPE_CHECKING:
 	pytest.param(-2.5, 13, 11, id='reserveCount5HalvesRoundsToEven'),
 	pytest.param(-3, 13, 10, id='reserveCount3'),
 	pytest.param(-21, 13, 1, id='reserveCount21Minimum'),
+	pytest.param(inf, 13, 13, id='infinity'),
+	pytest.param(-inf, 13, 1, id='reserveInfinityMinimum'),
+	pytest.param(nan, 13, 1, id='NaN'),
 	pytest.param(' TRUE ', 13, 1, id='stringTRUE'),
 	pytest.param('False', 13, 13, id='stringFalse'),
 	pytest.param('none', 13, 13, id='stringNone'),
@@ -51,6 +55,9 @@ if TYPE_CHECKING:
 	pytest.param('0.5', 13, 6, id='string1Half'),
 	pytest.param('-3', 13, 10, id='stringReserve3'),
 	pytest.param('-2.51', 13, 10, id='stringReserve251Hundredths'),
+	pytest.param('inf', 13, 13, id='stringInfinity'),
+	pytest.param('-inf', 13, 1, id='stringReserveInfinityMinimum'),
+	pytest.param('nan', 13, 1, id='stringNaN'),
 	pytest.param(89, 13, 61, id='count89Windows', marks=(markWindows := pytest.mark.skipif(sys.platform != 'win32', reason='Windows caps the worker count at 61.'))),
 	pytest.param(89, 13, 89, id='count89', marks=(markNotWindows := pytest.mark.skipif(sys.platform == 'win32', reason='Only Windows caps the worker count at 61.'))),
 	pytest.param(None, 144, 61, id='cpuTotal144Windows', marks=markWindows),
