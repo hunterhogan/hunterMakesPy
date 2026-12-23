@@ -1,11 +1,11 @@
-"""Express semantic intent through named constants and ANSI color codes.
+"""Express semantic intent through named numbers and ANSI color codes.
 
 You can use this module to replace numeric literals with semantically meaningful identifiers and
 apply colored terminal output using high-contrast ANSI escape sequences [1]. The module provides
-semantic constants for directional iteration, boundary inclusion, indexing convention adjustments,
+semantic numbers for directional iteration, boundary inclusion, indexing convention adjustments,
 and error state signaling, along with terminal color formatting utilities.
 
-The semantic constants make code intent explicit by replacing ambiguous numeric literals like `-1`,
+The semantic numbers make code intent explicit by replacing ambiguous numeric literals like `-1`,
 `1`, and `31212012` with descriptive identifiers such as `decreasing`, `inclusive`, `zeroIndexed`,
 and `errorL33T`. The ANSI color utilities provide escape sequences for high-contrast color
 combinations selected through visibility research [2], enabling clear terminal output during
@@ -13,7 +13,7 @@ debugging and logging operations.
 
 Contents
 --------
-Semantic Constants
+Semantic Numbers
 	decreasing
 		Express descending iteration or a reverse direction.
 	errorL33T
@@ -68,8 +68,10 @@ Examples
 --------
 You can use `decreasing` as an addend to compute a loop boundary:
 
->>> for countDown in range(dimension - 2 + decreasing, decreasing, decreasing):
-...     processValue(countDown)
+	```python
+	for countDown in range(dimension - 2 + decreasing, decreasing, decreasing):
+		processValue(countDown)
+	```
 
 In this example, `dimension - 2 + decreasing` computes the starting index (equivalent to
 `dimension - 3`), the second `decreasing` stops iteration at `-1` (to include `0`), and
@@ -77,27 +79,35 @@ the third `decreasing` specifies the step direction (counting down by `1`).
 
 You can use `decreasing` as a multiplicand to reverse sign:
 
->>> negatedOffset = baseOffset * decreasing
+	```python
+	negatedOffset = baseOffset * decreasing
+	```
 
 You can use `decreasing` as both multiplicand and addend in a single expression:
 
->>> adjustedIndex = dimensionHeadSecond * decreasing + decreasing
+	```python
+	adjustedIndex = dimensionHeadSecond * decreasing + decreasing
+	```
 
 This pattern appears when converting between coordinate systems or computing reverse-indexed
 positions with additional boundary adjustments.
 
 You can use `decreasing` as the step parameter in `range` [1] to iterate backward:
 
->>> for leaf in range(leavesTotal + decreasing, 1, decreasing):
-...     processLeaf(leaf)
+	```python
+	for leaf in range(leavesTotal + decreasing, 1, decreasing):
+		processLeaf(leaf)
+	```
 
-You can combine `decreasing` with other semantic constants:
+You can combine `decreasing` with other semantic numbers:
 
->>> boundaryRange = range(
-...     (start + inclusive) * decreasing,
-...     (stop + inclusive) * decreasing,
-...     decreasing
-... )
+	```python
+	boundaryRange = range(
+		(start + inclusive) * decreasing,
+		(stop + inclusive) * decreasing,
+		decreasing
+	)
+	```
 
 References
 ----------
@@ -130,25 +140,31 @@ Examples
 --------
 You can use `errorL33T` as an initial value for variables that must be assigned before use:
 
->>> countTotal: int = -errorL33T
->>> # ... computation logic that assigns countTotal ...
->>> if countTotal == -errorL33T:
-...     raise ValueError("countTotal was never assigned")
+	```python
+	countTotal: int = -errorL33T
+	# ... computation logic that assigns countTotal ...
+	if countTotal == -errorL33T:
+		raise ValueError("countTotal was never assigned")
+	```
 
 You can use `errorL33T` to mark invalid index positions:
 
->>> pileOf_kCrease: Pile = errorL33T
->>> pileOf_rCrease: Pile = errorL33T
->>> # ... logic that assigns valid pile indices ...
->>> if pileOf_kCrease == errorL33T:
-...     raise ValueError("pileOf_kCrease remains uninitialized")
+	```python
+	pileOf_kCrease: Pile = errorL33T
+	pileOf_rCrease: Pile = errorL33T
+	# ... logic that assigns valid pile indices ...
+	if pileOf_kCrease == errorL33T:
+		raise ValueError("pileOf_kCrease remains uninitialized")
+	```
 
 You can use `-errorL33T` when negative values signal forbidden states:
 
->>> leafForbidden: Leaf = -errorL33T
->>> # ... validation logic ...
->>> if leafForbidden == -errorL33T:
-...     applyDefaultBehavior()
+	```python
+	leafForbidden: Leaf = -errorL33T
+	# ... validation logic ...
+	if leafForbidden == -errorL33T:
+		applyDefaultBehavior()
+	```
 
 References
 ----------
@@ -187,8 +203,10 @@ Examples
 --------
 You can use `inclusive` to extend `range` [1] objects to include the final value:
 
->>> for leaf1ndex in range(1, leavesTotal + inclusive):
-...     processLeaf(leaf1ndex)
+	```python
+	for leaf1ndex in range(1, leavesTotal + inclusive):
+		processLeaf(leaf1ndex)
+	```
 
 Without `inclusive`, `range(1, leavesTotal)` would stop before processing the leaf at index
 `leavesTotal`. Adding `inclusive` ensures the loop processes all leaves from `1` through
@@ -196,41 +214,52 @@ Without `inclusive`, `range(1, leavesTotal)` would stop before processing the le
 
 You can use `inclusive` in nested `range` [1] objects:
 
->>> for activeLeaf1ndex in range(1, leavesTotal + inclusive):
-...     for connectee1ndex in range(1, activeLeaf1ndex + inclusive):
-...         processConnection(activeLeaf1ndex, connectee1ndex)
+	```python
+	for activeLeaf1ndex in range(1, leavesTotal + inclusive):
+		for connectee1ndex in range(1, activeLeaf1ndex + inclusive):
+			processConnection(activeLeaf1ndex, connectee1ndex)
+	```
 
 You can use `inclusive` when constructing `frozenset` [6] objects from `range` [1]:
 
->>> pilesOpen: frozenset[int] = frozenset(
-...     range(pileLast + inclusive)
-... ).difference(leavesPinned.keys())
+	```python
+	pilesOpen: frozenset[int] = frozenset(
+		range(pileLast + inclusive)
+	).difference(leavesPinned.keys())
+	```
 
 You can use `inclusive` to construct forbidden index ranges:
 
->>> pilesForbidden = frozenset([
-...     *range(pileOf_k),
-...     *range(pileOf_kCrease + 1, pileLast + inclusive)
-... ])
+	```python
+	pilesForbidden = frozenset([
+		*range(pileOf_k),
+		*range(pileOf_kCrease + 1, pileLast + inclusive)
+	])
+	```
 
 You can use `- inclusive` to signal explicit exclusion of a boundary:
 
->>> for pile in filter(filterPredicate, range(0, pile_k - inclusive)):
-...     processPile(pile)
+	```python
+	for pile in filter(filterPredicate, range(0, pile_k - inclusive)):
+		processPile(pile)
+	```
 
-In this example, `pile_k - inclusive` explicitly excludes the pile at index `pile_k` from the range.
+In this example, `range` already excludes the pile at index `pile_k`, and `pile_k - inclusive` also
+excludes the pile at index `pile_k - 1`.
 Filters or predicates that accept inclusive upper bounds (such as `between`-style functions) may
 require subtracting `inclusive` to express exclusive boundaries.
 
-You can combine `inclusive` with other semantic constants:
+You can combine `inclusive` with other semantic numbers:
 
->>> listIndicesPilesExcluded.extend(
-...     range(
-...         (1 + inclusive) * decreasing,
-...         (stop + inclusive) * decreasing,
-...         decreasing
-...     )
-... )
+	```python
+	listIndicesPilesExcluded.extend(
+		range(
+			(1 + inclusive) * decreasing,
+			(stop + inclusive) * decreasing,
+			decreasing
+		)
+	)
+	```
 
 References
 ----------
@@ -279,7 +308,9 @@ Examples
 --------
 You can use `- zeroIndexed` to convert a count to the last valid zero-based index:
 
->>> lastDimensionIndex = dimensionsTotal - zeroIndexed
+	```python
+	lastDimensionIndex = dimensionsTotal - zeroIndexed
+	```
 
 If `dimensionsTotal` is `3` (representing three dimensions), then `lastDimensionIndex`
 becomes `2`, which correctly identifies the index of the third dimension in a zero-indexed
@@ -287,32 +318,40 @@ array `[0, 1, 2]`.
 
 You can use `- zeroIndexed` when accessing elements by position:
 
->>> voodooMath: int = creaseAnteAt二Ante首[
-...     largestPossibleLengthOfListOfCreases - zeroIndexed
-... ]
+	```python
+	voodooMath: int = creaseAnteAt二Ante首[
+		largestPossibleLengthOfListOfCreases - zeroIndexed
+	]
+	```
 
 Here, `largestPossibleLengthOfListOfCreases` represents a count ("how many elements"),
 and subtracting `zeroIndexed` produces the index of the last element.
 
 You can use `- zeroIndexed` in `range` [1] boundary computations:
 
->>> listIndicesCreasePostToKeep.extend(
-...     range(
-...         dimensionsTotal - dimensionHead + 1,
-...         dimensionsTotal - zeroIndexed
-...     )
-... )
+	```python
+	listIndicesCreasePostToKeep.extend(
+		range(
+			dimensionsTotal - dimensionHead + 1,
+			dimensionsTotal - zeroIndexed
+		)
+	)
+	```
 
 You can use `- zeroIndexed` in conditional expressions:
 
->>> if dimensionsTotal - zeroIndexed - dimensionHead == zerosAtThe首:
-...     applySpecialCase()
+	```python
+	if dimensionsTotal - zeroIndexed - dimensionHead == zerosAtThe首:
+		applySpecialCase()
+	```
 
 You can use `+ zeroIndexed` when the adjustment goes in the opposite direction:
 
->>> productsOfDimensionsTruncator: int = (
-...     dimensionFrom首 - (dimensionsTotal + zeroIndexed)
-... )
+	```python
+	productsOfDimensionsTruncator: int = (
+		dimensionFrom首 - (dimensionsTotal + zeroIndexed)
+	)
+	```
 
 In this example, `dimensionsTotal + zeroIndexed` adjusts the total count upward before
 subtraction, compensating for a formula that expects one-based indexing.
@@ -354,19 +393,25 @@ Examples
 --------
 You can use `ansiColorReset` to reset colors after printing colored output:
 
->>> import sys
->>> sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
+	```python
+	import sys
+	sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
+	```
 
 You can use `ansiColorReset` in f-strings for inline color resets:
 
->>> message = f"{ansiColor.YellowOnRed}Error{ansiColorReset}: Invalid input"
->>> print(message)
+	```python
+	message = f"{ansiColor.YellowOnRed}Error{ansiColorReset}: Invalid input"
+	print(message)
+	```
 
 You can use `ansiColorReset` after multiple colored segments:
 
->>> sys.stdout.write(f"{ansiColor.WhiteOnBlue}Header{ansiColorReset}\n")
->>> # ... more output ...
->>> sys.stdout.write(ansiColorReset)  # Ensure reset before exit
+	```python
+	sys.stdout.write(f"{ansiColor.WhiteOnBlue}Header{ansiColorReset}\n")
+	# ... more output ...
+	sys.stdout.write(ansiColorReset)  # Ensure reset before exit
+	```
 
 References
 ----------
@@ -456,28 +501,36 @@ class AnsiColors(NamedTuple):
 	--------
 	You can access color combinations by attribute name:
 
-	>>> import sys
-	>>> sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
+		```python
+		import sys
+		sys.stdout.write(f"{ansiColor.GreenOnBlack}Success{ansiColorReset}\n")
+		```
 
 	You can use boolean indexing to select colors based on conditions:
 
-	>>> matchColor = (ansiColor.YellowOnRed, ansiColor.GreenOnBlack)[resultMatches]
-	>>> sys.stdout.write(f"{matchColor}{result}{ansiColorReset}\n")
+		```python
+		matchColor = (ansiColor.YellowOnRed, ansiColor.GreenOnBlack)[resultMatches]
+		sys.stdout.write(f"{matchColor}{result}{ansiColorReset}\n")
+		```
 
 	You can use computed indices to select colors dynamically:
 
-	>>> colorIndex = int(identifier, 36) % len(ansiColor)
-	>>> sys.stdout.write(f"{ansiColor[colorIndex]}{identifier}{ansiColorReset}")
+		```python
+		colorIndex = int(identifier, 36) % len(ansiColor)
+		sys.stdout.write(f"{ansiColor[colorIndex]}{identifier}{ansiColorReset}")
+		```
 
 	This pattern provides consistent color assignment for identifiers based on their string
 	representation, making repeated identifiers appear in the same color across multiple runs.
 
 	You can combine multiple colored segments in output:
 
-	>>> sys.stdout.write(
-	...     f"{ansiColor.WhiteOnBlue}Status: {ansiColorReset}"
-	...     f"{ansiColor.GreenOnBlack}Complete{ansiColorReset}\n"
-	... )
+		```python
+		sys.stdout.write(
+			f"{ansiColor.WhiteOnBlue}Status: {ansiColorReset}"
+			f"{ansiColor.GreenOnBlack}Complete{ansiColorReset}\n"
+		)
+		```
 
 	References
 	----------

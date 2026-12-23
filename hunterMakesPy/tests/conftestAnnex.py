@@ -2,7 +2,7 @@
 
 Other packages import these objects from `hunterMakesPy.tests`. Each assertion reports the target function and the
 arguments that produced `actual`, then delegates the comparison to `==`, `pytest.approx`, or `numpy.testing`. The
-helpers for NumPy arrays report shapes and dtypes, never the arrays.
+helpers for NumPy arrays report shapes and dtypes, and `numpy.testing` adds the elements that differ.
 """
 from __future__ import annotations
 

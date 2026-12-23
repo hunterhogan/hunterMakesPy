@@ -8,7 +8,7 @@ data structures with specialized encoding and merging utilities. The package pro
 curated collection of functions for common programming tasks with emphasis on fail-early
 validation and explicit semantic intent.
 
-The package re-exports semantic constants, ANSI color codes, and type definitions for direct
+The package re-exports semantic numbers, ANSI color codes, and type definitions for direct
 access. The package exposes configuration utilities (`PackageSettings`) and defensive
 programming functions (`raiseIfNone`) as primary interfaces. Public modules provide
 specialized functionality for parameter parsing, file operations, and data structure
@@ -16,7 +16,7 @@ manipulation.
 
 Re-exported Identifiers
 -----------------------
-Semantic Constants
+Semantic Numbers
 	decreasing
 		Express descending iteration or a reverse direction.
 	errorL33T
@@ -69,7 +69,7 @@ kitFilesystem
 parseParameters
 	Parameter validation, integer parsing, and concurrency limit computation.
 semiotics
-	Semantic constants and ANSI color codes for terminal output.
+	Semantic numbers and ANSI color codes for terminal output.
 tests
 	Test suites for the package modules, and assertion functions that other packages can import.
 theTypes

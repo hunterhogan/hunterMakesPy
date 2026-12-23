@@ -44,16 +44,19 @@ def defineConcurrencyLimit(*, limit: ConcurrencyLimit, cpuTotal: int = multiproc
 
 	Processor Counts
 	----------------
-	Floating-point counts whose absolute value is at least one round to the nearest integer before
-	the count rules apply. All rounding uses Python `round`, including ties to the nearest even
-	integer. The following rules determine the count before the minimum and maximum apply.
+	Finite floating-point counts whose absolute value is at least one round to the nearest integer
+	before the count rules apply. All rounding uses Python `round`, including ties to the nearest
+	even integer. The following rules determine the count before the minimum and maximum apply.
 
 	- `None`, `False`, or zero select `cpuTotal`.
 	- `True` selects one worker.
-	- A positive count of at least one selects that count.
+	- A finite positive count of at least one selects that count.
 	- A positive fraction below one selects `round(limit * cpuTotal)` workers.
 	- A negative fraction above negative one reserves `abs(round(limit * cpuTotal))` CPUs.
-	- A negative count of at most negative one reserves `abs(int(limit))` CPUs.
+	- A finite negative count of at most negative one reserves `abs(int(limit))` CPUs.
+	- Infinity selects `cpuTotal`, the same as `None`.
+	- Negative infinity selects one worker, because it reserves every CPU.
+	- NaN selects one worker.
 
 	The result is at least one worker. On Windows, the result is at most 61 workers, matching
 	the restriction for `concurrent.futures.ProcessPoolExecutor` [1].
@@ -64,8 +67,10 @@ def defineConcurrencyLimit(*, limit: ConcurrencyLimit, cpuTotal: int = multiproc
 		The worker-count specification. `None`, `False`, or zero select `cpuTotal`; `True` selects
 		one worker. Positive counts select workers to use, and negative counts select CPUs to reserve.
 		Fractions between negative one and one select proportions to reserve or use, respectively.
+		Infinity selects `cpuTotal`. Negative infinity and NaN each select one worker.
 		Strings representing `True`, `False`, or `None` ignore capitalization and surrounding
-		whitespace. Other strings must represent numbers accepted by `float`.
+		whitespace. Other strings must represent numbers accepted by `float`, which include
+		`'inf'`, `'-inf'`, and `'nan'`.
 	cpuTotal : int = multiprocessing.cpu_count()
 		The CPU count used for fractional limits and reserved-CPU calculations. The default is the
 		value of `multiprocessing.cpu_count` evaluated when this module is imported.

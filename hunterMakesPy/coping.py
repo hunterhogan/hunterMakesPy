@@ -52,8 +52,10 @@ def _getPathPackage(identifierPackage: str) -> Path:
 	(AI generated docstring)
 
 	Installation fixes where Python imports a package from, and `importlib.util.find_spec` reports that
-	location. If Python cannot find a package named `identifierPackage`, return the current working
-	directory.
+	location. A namespace package, which has no `__init__.py`, can have more than one directory:
+	return the first. If `identifierPackage` names a module in a file, return the directory of the
+	file. If Python cannot find `identifierPackage`, or if it has no location because it is a built-in
+	module, such as `sys`, or a frozen module, return the current working directory.
 	"""
 	pathPackage: Path = Path.cwd()
 	with contextlib.suppress(ModuleNotFoundError, ValueError):
@@ -110,8 +112,10 @@ class PackageSettings:
 		in the `pyproject.toml` of the current working directory, then `identifierPackageFALLBACK`.
 	pathPackage : Path = _getPathPackage(identifierPackage)
 		Absolute path to the installed package directory, which installation fixes. Automatically resolved
-		from `identifierPackage` if not provided. If Python cannot find a package named
-		`identifierPackage`, the path is the current working directory.
+		from `identifierPackage` if not provided. If `identifierPackage` is empty, or if Python cannot
+		find a package named `identifierPackage`, the path is the current working directory. An
+		explicit path does not change, even if it is relative. `Path()` is the same as not providing a
+		path.
 	fileExtension : str = _getFileExtension(identifierPackage)
 		Default file extension, such as for modules that a code generator writes. If not provided, '.pyi' if
 		the classifiers of the package include 'Typing :: Stubs Only', and '.py' otherwise. Pass a value,
