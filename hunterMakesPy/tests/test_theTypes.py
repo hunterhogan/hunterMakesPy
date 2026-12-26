@@ -38,7 +38,7 @@ def test_ConcurrencyLimit() -> None:
 def test_Parameters_writePython() -> None:
 	assertEqualTo(
 		(Parameters_writePython.__required_keys__, Parameters_writePython.__optional_keys__)
-		, (frozenset(), frozenset(('keepImportsUnused', 'settings_isort', 'settings_ruff', 'settings_ruffCheck')))
+		, (frozenset(), frozenset(('keepImportsUnused', 'settings_docstring', 'settings_isort', 'settings_ruff', 'settings_ruffCheck')))
 		, Parameters_writePython.__name__
 	)
 

@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "hunterMakesPy"
-version = "0.13.0"
+version = "0.14.0"
 description = "Easy Python functions making making functional Python functions easier."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -33,7 +33,7 @@ classifiers = [
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
-dependencies = ["isort>=6.0", "numpy>=2.0", "ruff>=0.17.7", "typing_extensions>=4.16.0"]
+dependencies = ["Z0Z_tools>=6.0.0", "isort>=6.0", "numpy>=2.0", "ruff>=0.17.7", "typing_extensions>=4.16.0"]
 
 [project.urls]
 Documentation = "https://context7.com/hunterhogan/huntermakespy"
@@ -83,7 +83,6 @@ use_parentheses = true
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.pyrefly]
 enabled-ignores = ["pyrefly"]
-# ignore-errors-in-generated-code = true
 infer-with-first-use = false
 preset = "strict"
 python-platform = "all"
@@ -281,9 +280,9 @@ python-platform = "all"
 blanket-ignore-comment = "error"
 missing-override-decorator = "error"
 missing-type-argument = "error"
-possibly-missing-attribute = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-possibly-unresolved-reference = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-truthiness-test-of-none-union = "warn"  # Might annoy you: flags `if value:` on `int | None` or `str | None` even when treating 0 or '' like None is deliberate.
+possibly-missing-attribute = "warn"
+possibly-unresolved-reference = "warn"
+truthiness-test-of-none-union = "warn"
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.updateCitation]

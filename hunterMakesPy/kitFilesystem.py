@@ -39,6 +39,7 @@ from isort import code as isort_code
 from pathlib import Path, PurePath
 from ruff import find_ruff_bin
 from typing import overload, TYPE_CHECKING
+from Z0Z_tools import settingsDocstring, wrapDocstrings
 import contextlib
 import importlib
 import importlib.util
@@ -364,7 +365,11 @@ def writePython(pythonSource: str, pathFilename: PathLike[Any] | PurePath | Text
 		, f"--stdin-filename={pathFilenameRuff.with_suffix('.py')}")
 
 	settings_isort: dict[str, Any] = settings.get('settings_isort', settings_isortDEFAULT)
-	return writeStringToHere(isort_code(pythonSource.lstrip('\n'), **settings_isort), pathFilename)
+	pythonSource = isort_code(pythonSource.lstrip('\n'), **settings_isort)
+
+	pythonSource = wrapDocstrings(pythonSource, settings.get('settings_docstring', settingsDocstring))
+
+	return writeStringToHere(pythonSource, pathFilename)
 
 @overload
 def writeStringToHere(this: str, pathFilename: PathLike[Any] | PurePath) -> Path: ...

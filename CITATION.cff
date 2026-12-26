@@ -11,11 +11,11 @@ authors:
   email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: a67f745362cf0278ae5fc6dac0b77d961b558012
-date-released: '2026-12-23'
+date-released: '2026-12-26'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.13.0
-  description: The URL for hunterMakesPy 0.13.0.
+  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.14.0
+  description: The URL for hunterMakesPy 0.14.0.
 keywords:
 - ANSI color
 - NumPy
@@ -29,9 +29,9 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterMakesPy
-repository-artifact: https://pypi.org/project/huntermakespy/0.13.0/
+repository-artifact: https://pypi.org/project/huntermakespy/0.14.0/
 repository-code: 
-  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.13.0
+  https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.14.0
 title: hunterMakesPy
 url: https://github.com/hunterhogan/hunterMakesPy
-version: 0.13.0
+version: 0.14.0

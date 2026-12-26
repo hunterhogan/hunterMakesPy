@@ -39,6 +39,7 @@ from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
 	from typing import Self, TypeAlias
+	from Z0Z_tools import DocstringSettings
 
 identifierDotAttribute: TypeAlias = str
 """`str` (***str***ing) representing a dotted attribute identifier.
@@ -253,6 +254,7 @@ class Parameters_writePython(TypedDict, total=False, closed=True):
 
 	keepImportsUnused: bool
 	"""Whether to keep every import, for a module that imports an object only so that something else can find the object."""
+	settings_docstring: DocstringSettings
 	settings_isort: dict[str, bool | int | str | list[str]]
 	"""Keyword arguments of `isort.code`. The default is `settings_isortDEFAULT`."""
 	settings_ruff: tuple[str, ...]
