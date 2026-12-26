@@ -3,9 +3,12 @@
 
 Typed Python tools that make your type checker more useful, validate parameters, and show which call failed a test.
 
+<!-- === DO_NOT_EDIT: path-sync badges === -->
 [![PyPI version](https://img.shields.io/pypi/v/hunterMakesPy)](https://pypi.org/project/hunterMakesPy/)
-[![Python version that the PyPI release requires](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpypi.org%2Fpypi%2FhunterMakesPy%2Fjson&query=%24.info.requires_python&label=Python)](https://pypi.org/project/hunterMakesPy/)
+[![Python requirement](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterhogan%2FhunterMakesPy%2Fmain%2Fpyproject.toml&logo=python)](https://github.com/hunterhogan/hunterMakesPy/blob/main/pyproject.toml)
+[![PyPI development status](https://img.shields.io/pypi/status/hunterMakesPy)](https://pypi.org/project/hunterMakesPy/)
 [![PyPI typing classification](https://img.shields.io/pypi/types/hunterMakesPy)](https://pypi.org/project/hunterMakesPy/)
+<!-- === OK_EDIT: path-sync badges === -->
 
 - **Type checking:** remove `None` from a return type, and require a function to have a name.
 - **Parameters:** validate integers, calculate a number of workers, and read `True`, `False`, or `None` from text.
