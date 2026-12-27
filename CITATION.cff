@@ -6,26 +6,26 @@ abstract: hunterMakesPy is a typed Python library of utilities for static type
   directory of a package. The test assertions report the call that failed, its 
   result, and the expected result.
 authors:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: 025edb4d216808bc5aa2c905dfcec53c03dd44e5
 date-released: '2026-12-26'
 identifiers:
-- type: url
-  value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.14.0
-  description: The URL for hunterMakesPy 0.14.0.
+  - type: url
+    value: https://github.com/hunterhogan/hunterMakesPy/releases/tag/0.14.0
+    description: The URL for hunterMakesPy 0.14.0.
 keywords:
-- ANSI color
-- NumPy
-- code generation
-- dynamic import
-- package settings
-- parameter validation
-- pytest
-- type checking
-- type hints
+  - ANSI color
+  - NumPy
+  - code generation
+  - dynamic import
+  - package settings
+  - parameter validation
+  - pytest
+  - type checking
+  - type hints
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/hunterMakesPy
